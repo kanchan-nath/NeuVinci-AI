@@ -1,0 +1,582 @@
+{
+  "schema_version": "1.0.0",
+  "project_name": "NeuVinci AI",
+  "repo_root": "/Users/kanchannath/Coding/NeuVinci-AI",
+  "notion_blueprint_url": "https://app.notion.com/p/42f4ee2e9d6c807ca4ecdd3c711355f8",
+  "last_synced": "2026-12-07T23:55:29+05:30",
+  "stats": {
+    "total_nodes": 22,
+    "done": 14,
+    "in_progress": 0,
+    "planned": 8
+  },
+  "nodes": [
+    {
+      "id": "neuvinci-root",
+      "label": "NeuVinci AI Monorepo",
+      "category": "core",
+      "phase": 1,
+      "chunk": "1A",
+      "status": "done",
+      "x": 520,
+      "y": 40,
+      "paths": [
+        "pyproject.toml",
+        "README.md",
+        "AGENTS.md",
+        "pipeline_order.json"
+      ],
+      "contracts": [
+        "Human-AI 100% Bidirectional Control Parity",
+        "Reference-only media linking (zero raw copies)",
+        "Cool Mode default (--profile cool) on MacBook M2"
+      ],
+      "summary": "Offline-first, AI-native macOS video editor replacing DaVinci Resolve (6.34 GB) with a ~1.5 GB footprint."
+    },
+    {
+      "id": "codebase-graph",
+      "label": "Codebase Knowledge Graph",
+      "category": "infra",
+      "phase": 1,
+      "chunk": "1A",
+      "status": "done",
+      "x": 140,
+      "y": 40,
+      "paths": [
+        ".neuvinci-graph/codebase-graph.json",
+        ".neuvinci-graph/index.html",
+        "scripts/update_graph.py"
+      ],
+      "contracts": [
+        "Cold-start agent boot context (~2,500 tokens)",
+        "Auto-synced at end of every chunk via scripts/update_graph.py"
+      ],
+      "summary": "Machine-readable architecture graph + self-contained Resolve-styled interactive node tree visualizer."
+    },
+    {
+      "id": "project-schema",
+      "label": "project.json v1 Schema & Store",
+      "category": "core",
+      "phase": 1,
+      "chunk": "1A",
+      "status": "done",
+      "x": 520,
+      "y": 175,
+      "paths": [
+        "backend/neuvinci/core/schema.py",
+        "backend/neuvinci/core/project_store.py",
+        "backend/neuvinci/core/config.py"
+      ],
+      "contracts": [
+        "schema_version: 1.0.0",
+        "link_mode: reference_only (never copies raw footage)",
+        "Tracks V1-V4 & A1-A4 + audio_master_chain + color_nodes + markers + cache_meta (48h TTL)",
+        "Atomic JSON read/write + active_selection.json bridge"
+      ],
+      "summary": "Single source of truth for timeline, media pool, DSP chains, color nodes, and 2-way GUI/CLI sync."
+    },
+    {
+      "id": "fastapi-sidecar",
+      "label": "FastAPI Local Sidecar (127.0.0.1:8430)",
+      "category": "backend",
+      "phase": 1,
+      "chunk": "1A",
+      "status": "done",
+      "x": 270,
+      "y": 310,
+      "paths": [
+        "backend/neuvinci/api/server.py",
+        "backend/neuvinci/api/routes_project.py",
+        "backend/neuvinci/api/routes_pipeline.py",
+        "backend/neuvinci/api/routes_media.py"
+      ],
+      "contracts": [
+        "HTTP REST + WebSocket /ws/project/{project_id} live hot-reload",
+        "100% endpoint parity with neuvinci CLI commands",
+        "Zero external API keys required"
+      ],
+      "summary": "Local Python HTTP/WebSocket API bridging the React/Tauri GUI with FFmpeg and SilenceCut engines."
+    },
+    {
+      "id": "typer-cli",
+      "label": "Typer neuvinci CLI (--json)",
+      "category": "cli",
+      "phase": 1,
+      "chunk": "1A",
+      "status": "done",
+      "x": 770,
+      "y": 310,
+      "paths": [
+        "backend/neuvinci/cli/main.py"
+      ],
+      "contracts": [
+        "Compact --json output on every command (suppresses noisy FFmpeg stderr)",
+        "Commands: init, status, inspect, contact-sheet, pipeline, rough-cut, transcribe, captions, layout, broll, pause, transition, preview-cache, open, export, clean-cache",
+        "Calls exact same service layer as FastAPI sidecar"
+      ],
+      "summary": "Agent-agnostic CLI allowing Gemini Tasks, Claude Code, Codex, and Antigravity to edit in ~500-1500 tokens."
+    },
+    {
+      "id": "ffmpeg-videotoolbox",
+      "label": "FFmpeg VideoToolbox Engine",
+      "category": "media",
+      "phase": 1,
+      "chunk": "1A",
+      "status": "done",
+      "x": 270,
+      "y": 465,
+      "paths": [
+        "backend/neuvinci/media/ffmpeg_engine.py",
+        "backend/neuvinci/media/probe.py"
+      ],
+      "contracts": [
+        "Apple Silicon h264_videotoolbox / hevc_videotoolbox hardware offload",
+        "Cool Mode thread caps vs Max Mode override",
+        "720p proxy generation, inspect --at --grid (x%/y% overlay), contact-sheet, preview-cache, 1080p/2K export"
+      ],
+      "summary": "Hardware-accelerated media inspection, proxy scrubbing, visual grid snapshots, and VideoToolbox export."
+    },
+    {
+      "id": "silencecut-engines",
+      "label": "SilenceCut Core Engines (VAD / Whisper / B-Roll)",
+      "category": "ai_engine",
+      "phase": 1,
+      "chunk": "1A",
+      "status": "done",
+      "x": 770,
+      "y": 465,
+      "paths": [
+        "backend/neuvinci/engines/vad_roughcut.py",
+        "backend/neuvinci/engines/transcribe_captions.py",
+        "backend/neuvinci/engines/broll_director.py",
+        "backend/neuvinci/engines/layout_transitions.py",
+        "backend/neuvinci/engines/pipeline_runner.py"
+      ],
+      "contracts": [
+        "Silero VAD rough-cut with --preserve-pauses & FFmpeg silencedetect fallback",
+        "mlx-whisper (base-mlx / turbo-q4) word-level captions on V3",
+        "Google Flow B-roll folder + .md/.json manifest placement on V2",
+        "3-mode filming layout (facecam / screen-pip / vertical-follow) & transitions"
+      ],
+      "summary": "Migrated & upgraded SilenceCut automation engines writing non-destructively to project.json tracks."
+    },
+    {
+      "id": "skills-phase1a",
+      "label": "Specialist Agent Skills (Phase 1A)",
+      "category": "skills",
+      "phase": 1,
+      "chunk": "1A",
+      "status": "done",
+      "x": 1110,
+      "y": 310,
+      "paths": [
+        "skills/neuvinci-director/SKILL.md",
+        "skills/neuvinci-roughcut-editor/SKILL.md",
+        "skills/neuvinci-caption-editor/SKILL.md",
+        "skills/neuvinci-broll-editor/SKILL.md"
+      ],
+      "contracts": [
+        "Strict track ownership & Do-NOT-touch boundaries",
+        "Portable across Gemini Tasks, Antigravity, Claude Code, Codex"
+      ],
+      "summary": "Scoped multi-agent SKILL.md definitions for Director, Rough-Cut, Captions, and B-Roll specialists."
+    },
+    {
+      "id": "desktop-tauri",
+      "label": "Tauri v2 macOS Shell (.app / .dmg)",
+      "category": "desktop",
+      "phase": 1,
+      "chunk": "1B",
+      "status": "done",
+      "x": 90,
+      "y": 635,
+      "paths": [
+        "apps/desktop-tauri"
+      ],
+      "contracts": [
+        "Native macOS Top Menu Bar (DaVinci Resolve style)",
+        "Ad-hoc signed NeuVinci AI.app + NeuVinci_AI_aarch64.dmg (~25-40 MB)",
+        "Thin IPC wrapper (swappable with Electron adapter)"
+      ],
+      "summary": "Lightweight native macOS desktop shell hosting the Resolve-style React 19 Edit/Fairlight/Deliver UI."
+    },
+    {
+      "id": "edit-page-ui",
+      "label": "Edit Page (Resolve Dark NLE UI)",
+      "category": "frontend",
+      "phase": 1,
+      "chunk": "1B",
+      "status": "done",
+      "x": 380,
+      "y": 635,
+      "paths": [
+        "apps/web-ui/src/pages/EditPage.tsx",
+        "apps/web-ui/src/styles/tokens.css",
+        "apps/web-ui/src/store/timelineStore.ts"
+      ],
+      "contracts": [
+        "100% authentic DaVinci Resolve dark neutral UI (zero AI slop)",
+        "Magnetic Timeline (V1-V4, A1-A4), Media Pool, Viewer + Full Preview, Inspector",
+        "Live hot-reload via project.json watcher + Undo/Redo Zustand store"
+      ],
+      "summary": "Core Resolve-style Edit Page built by 6-7 parallel specialist subagents with full Human-AI parity."
+    },
+    {
+      "id": "ai-reference-bridge",
+      "label": "AI Reference Bridge & Collapsible Drawer",
+      "category": "frontend",
+      "phase": 1,
+      "chunk": "1B",
+      "status": "done",
+      "x": 670,
+      "y": 635,
+      "paths": [
+        "apps/web-ui/src/components/AIReferenceBridge.tsx",
+        "apps/web-ui/src/components/AIAgentDrawer.tsx"
+      ],
+      "contracts": [
+        "Mode 1 (active now, $0 API): writes .neuvinci/active_selection.json + copies reference tag",
+        "Mode 2 (future-ready): collapsible Resolve-styled AI Agent chat panel"
+      ],
+      "summary": "Select clip/range/(x%,y%) in GUI to hand exact context to external AI coding agents instantly."
+    },
+    {
+      "id": "fairlight-dsp",
+      "label": "Fairlight + Audacity Audio DSP Engine",
+      "category": "ai_engine",
+      "phase": 1,
+      "chunk": "1C",
+      "status": "done",
+      "x": 240,
+      "y": 785,
+      "paths": [
+        "backend/neuvinci/engines/audio_dsp.py",
+        "backend/neuvinci/engines/sfx_bgm.py"
+      ],
+      "contracts": [
+        "pedalboard + pyloudnorm + DeepFilterNet/RNNoise offline voice cleanup",
+        "neuvinci audio analyze --json (LUFS, true peak, noise floor, sibilance)",
+        "-14 LUFS mastering, 224-tag local sfx_library link, Auto-BGM ducking"
+      ],
+      "summary": "Studio-grade local Python audio DSP, noise reduction, Auto-SFX leveling, and YouTube -14 LUFS mastering."
+    },
+    {
+      "id": "fairlight-ui",
+      "label": "Fairlight Page (Mixer & Waveform UI)",
+      "category": "frontend",
+      "phase": 1,
+      "chunk": "1C",
+      "status": "done",
+      "x": 540,
+      "y": 785,
+      "paths": [
+        "apps/web-ui/src/pages/FairlightPage.tsx"
+      ],
+      "contracts": [
+        "A1-A4 faders, mute/solo/pan, live LUFS/peak meters",
+        "Zoomable waveform editor, Parametric EQ, Compressor, De-Esser rack"
+      ],
+      "summary": "Resolve Fairlight + Audacity unified audio studio page synced 2-way with audio_master_chain."
+    },
+    {
+      "id": "skills-phase1c",
+      "label": "Audio & SFX Specialist Skills",
+      "category": "skills",
+      "phase": 1,
+      "chunk": "1C",
+      "status": "done",
+      "x": 850,
+      "y": 785,
+      "paths": [
+        "skills/neuvinci-audio-engineer/SKILL.md",
+        "skills/neuvinci-sfx-designer/SKILL.md"
+      ],
+      "contracts": [
+        "Audio Engineer owns A1 DSP + A4 BGM + Master Bus",
+        "SFX Designer owns A2/A3 SFX tracks only"
+      ],
+      "summary": "Dedicated specialist SKILL.md agents for Fairlight audio engineering and story/animation SFX."
+    },
+    {
+      "id": "deliver-page",
+      "label": "Deliver Page & Render Queue",
+      "category": "frontend",
+      "phase": 1,
+      "chunk": "1D",
+      "status": "planned",
+      "x": 240,
+      "y": 935,
+      "paths": [
+        "apps/web-ui/src/pages/DeliverPage.tsx"
+      ],
+      "contracts": [
+        "1-click YouTube Shorts (1080x1920 9:16) & 2K Long-Form (2560x1440 16:9) presets",
+        "Cool Mode / Max Speed toggle + VideoToolbox render queue"
+      ],
+      "summary": "Resolve-style Deliver page for hardware-accelerated 1080p/2K exports."
+    },
+    {
+      "id": "cache-janitor",
+      "label": "48h Auto-Cache Janitor & launchd",
+      "category": "infra",
+      "phase": 1,
+      "chunk": "1D",
+      "status": "planned",
+      "x": 540,
+      "y": 935,
+      "paths": [
+        "backend/neuvinci/core/cache_janitor.py",
+        "scripts/com.neuvinci.cachejanitor.plist"
+      ],
+      "contracts": [
+        "Deletes only expired cache/ (>48h TTL) unless pinned: true",
+        "Never touches raw linked media, project.json, or exports"
+      ],
+      "summary": "256 GB SSD guardrail running on app launch, CLI hook, and daily macOS launchd background sweep."
+    },
+    {
+      "id": "skills-phase1d",
+      "label": "Delivery Engineer Skill",
+      "category": "skills",
+      "phase": 1,
+      "chunk": "1D",
+      "status": "planned",
+      "x": 850,
+      "y": 935,
+      "paths": [
+        "skills/neuvinci-delivery-engineer/SKILL.md"
+      ],
+      "contracts": [
+        "Owns preview-cache, export, clean-cache, open",
+        "Never modifies creative timeline edits"
+      ],
+      "summary": "Pre-flight check, VideoToolbox export, and SSD cache hygiene specialist agent."
+    },
+    {
+      "id": "color-page",
+      "label": "Color Page & AI Colorist",
+      "category": "phase2",
+      "phase": 2,
+      "chunk": "2A",
+      "status": "planned",
+      "x": 240,
+      "y": 1105,
+      "paths": [
+        "backend/neuvinci/engines/color_pipeline.py",
+        "apps/web-ui/src/pages/ColorPage.tsx",
+        "skills/neuvinci-colorist/SKILL.md"
+      ],
+      "contracts": [
+        "JSON Node Color Pipeline (Denoise -> WB -> Lift/Gamma/Gain -> Skin-Tone -> .cube LUT -> CAS -> Vignette)",
+        "Visual before/after inspect verification loop"
+      ],
+      "summary": "Phase 2 AI-driven Color Page with manual Resolve color wheels and Facecam Pro polish."
+    },
+    {
+      "id": "fusion-motion",
+      "label": "Fusion Page & Playwright/Remotion Engine",
+      "category": "phase2",
+      "phase": 2,
+      "chunk": "2B",
+      "status": "planned",
+      "x": 580,
+      "y": 1105,
+      "paths": [
+        "packages/motion-engine",
+        "apps/web-ui/src/pages/FusionPage.tsx",
+        "skills/neuvinci-motion-designer/SKILL.md"
+      ],
+      "contracts": [
+        "Shared interface: render_scene(spec) -> transparent_clip",
+        "Primary: Playwright + React/SVG/GSAP/Three.js -> FFmpeg (MIT free); Swappable: Remotion",
+        "15-20 reusable YouTube animation templates + GUI sliders"
+      ],
+      "summary": "Phase 2 code + node hybrid motion graphics compositor for curved arrows, callouts, and 3D UI cards."
+    },
+    {
+      "id": "swift-screen-recorder",
+      "label": "Swift ScreenCaptureKit + cursor.json Helper",
+      "category": "phase2",
+      "phase": 2,
+      "chunk": "2C",
+      "status": "planned",
+      "x": 920,
+      "y": 1105,
+      "paths": [
+        "native/swift-recorder"
+      ],
+      "contracts": [
+        "Retina/2K ScreenCaptureKit + 60fps CGEvent cursor.json",
+        "Powers Screen-Studio-style vertical mouse-follow Shorts"
+      ],
+      "summary": "Phase 2 ~150-line native Swift helper for smooth macOS screen and cursor recording."
+    },
+    {
+      "id": "swift-vision-cutout",
+      "label": "Swift Apple Vision Subject Cutout",
+      "category": "phase2",
+      "phase": 2,
+      "chunk": "2C",
+      "status": "planned",
+      "x": 1180,
+      "y": 1105,
+      "paths": [
+        "native/swift-vision-cutout"
+      ],
+      "contracts": [
+        "VNGeneratePersonSegmentationRequest on Apple Neural Engine (0 MB weights)",
+        "Powers text-behind-person and smart circular facecam"
+      ],
+      "summary": "Phase 2 ~80-line native Swift helper using macOS Apple Vision for instant subject segmentation."
+    },
+    {
+      "id": "electron-adapter",
+      "label": "Swappable Electron Adapter (Optional)",
+      "category": "phase2",
+      "phase": 2,
+      "chunk": "2C",
+      "status": "planned",
+      "x": 90,
+      "y": 785,
+      "paths": [
+        "apps/desktop-electron"
+      ],
+      "contracts": [
+        "Implements identical IPC bridge as apps/desktop-tauri"
+      ],
+      "summary": "Optional drop-in Electron shell adapter if ever needed instead of Tauri v2."
+    }
+  ],
+  "edges": [
+    {
+      "from": "neuvinci-root",
+      "to": "codebase-graph",
+      "type": "contains"
+    },
+    {
+      "from": "neuvinci-root",
+      "to": "project-schema",
+      "type": "contains"
+    },
+    {
+      "from": "project-schema",
+      "to": "fastapi-sidecar",
+      "type": "2way_sync"
+    },
+    {
+      "from": "project-schema",
+      "to": "typer-cli",
+      "type": "2way_sync"
+    },
+    {
+      "from": "fastapi-sidecar",
+      "to": "ffmpeg-videotoolbox",
+      "type": "executes"
+    },
+    {
+      "from": "fastapi-sidecar",
+      "to": "silencecut-engines",
+      "type": "executes"
+    },
+    {
+      "from": "typer-cli",
+      "to": "ffmpeg-videotoolbox",
+      "type": "executes"
+    },
+    {
+      "from": "typer-cli",
+      "to": "silencecut-engines",
+      "type": "executes"
+    },
+    {
+      "from": "skills-phase1a",
+      "to": "typer-cli",
+      "type": "drives_via_cli"
+    },
+    {
+      "from": "desktop-tauri",
+      "to": "edit-page-ui",
+      "type": "hosts_webview"
+    },
+    {
+      "from": "desktop-tauri",
+      "to": "fairlight-ui",
+      "type": "hosts_webview"
+    },
+    {
+      "from": "desktop-tauri",
+      "to": "deliver-page",
+      "type": "hosts_webview"
+    },
+    {
+      "from": "electron-adapter",
+      "to": "edit-page-ui",
+      "type": "hosts_webview"
+    },
+    {
+      "from": "edit-page-ui",
+      "to": "fastapi-sidecar",
+      "type": "2way_sync"
+    },
+    {
+      "from": "edit-page-ui",
+      "to": "ai-reference-bridge",
+      "type": "contains"
+    },
+    {
+      "from": "ai-reference-bridge",
+      "to": "skills-phase1a",
+      "type": "drives_via_cli"
+    },
+    {
+      "from": "fairlight-ui",
+      "to": "fairlight-dsp",
+      "type": "2way_sync"
+    },
+    {
+      "from": "skills-phase1c",
+      "to": "typer-cli",
+      "type": "drives_via_cli"
+    },
+    {
+      "from": "fairlight-dsp",
+      "to": "ffmpeg-videotoolbox",
+      "type": "executes"
+    },
+    {
+      "from": "deliver-page",
+      "to": "ffmpeg-videotoolbox",
+      "type": "executes"
+    },
+    {
+      "from": "deliver-page",
+      "to": "cache-janitor",
+      "type": "executes"
+    },
+    {
+      "from": "skills-phase1d",
+      "to": "typer-cli",
+      "type": "drives_via_cli"
+    },
+    {
+      "from": "color-page",
+      "to": "ffmpeg-videotoolbox",
+      "type": "executes"
+    },
+    {
+      "from": "fusion-motion",
+      "to": "ffmpeg-videotoolbox",
+      "type": "executes"
+    },
+    {
+      "from": "swift-screen-recorder",
+      "to": "silencecut-engines",
+      "type": "2way_sync"
+    },
+    {
+      "from": "swift-vision-cutout",
+      "to": "fusion-motion",
+      "type": "executes"
+    }
+  ]
+}
