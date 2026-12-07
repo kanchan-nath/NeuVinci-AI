@@ -115,7 +115,7 @@ def clean_project_cache(
                 removed_files += 1
                 freed_bytes += size
 
-    project.cache_meta.last_cleaned_at = _now_iso()
+    project.cache_meta.last_accessed = _now_iso()
     store.save(project)
 
     return {
@@ -125,9 +125,10 @@ def clean_project_cache(
         "force": force,
         "ttl_hours": effective_ttl,
         "removed_files": removed_files,
+        "deleted_files": removed_files,
         "freed_bytes": freed_bytes,
         "freed_mb": round(freed_bytes / (1024 * 1024), 2),
-        "last_cleaned_at": project.cache_meta.last_cleaned_at,
+        "last_cleaned_at": project.cache_meta.last_accessed,
     }
 
 
