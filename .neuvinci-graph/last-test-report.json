@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-08T00:11:41+05:30",
+  "timestamp": "2026-12-08T00:29:29+05:30",
   "all_passed": true,
   "passed_count": 5,
   "total_checks": 5,
@@ -10,7 +10,7 @@
       "cwd": "/Users/kanchannath/Coding/NeuVinci-AI",
       "passed": true,
       "exit_code": 0,
-      "stdout_tail": "tests/test_chunk1b_parity.py::test_cli_mutation_visible_to_gui_load_endpoint PASSED [ 45%]\ntests/test_chunk1b_parity.py::test_ai_reference_bridge_selection_file PASSED [ 54%]\ntests/test_chunk1b_parity.py::test_codebase_graph_and_tauri_shell_exist PASSED [ 63%]\ntests/test_chunk1c_fairlight.py::test_fairlight_audio_analyze_clean_master_cli_and_api PASSED [ 72%]\ntests/test_chunk1d_deliver.py::test_cache_janitor_48h_ttl_and_safety_boundaries PASSED [ 81%]\ntests/test_chunk1d_deliver.py::test_cache_janitor_cli_and_api_parity_and_sweep PASSED [ 90%]\ntests/test_chunk1d_deliver.py::test_chunk1d_packaging_and_skill_assets_exist PASSED [100%]\n\n=============================== warnings summary ===============================\n.venv/lib/python3.14/site-packages/fastapi/testclient.py:1\n  /Users/kanchannath/Coding/NeuVinci-AI/.venv/lib/python3.14/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.\n    from starlette.testclient import TestClient as TestClient  # noqa\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n======================== 11 passed, 1 warning in 2.31s =========================",
+      "stdout_tail": "tests/test_chunk1b_parity.py::test_ai_reference_bridge_selection_file PASSED [ 50%]\ntests/test_chunk1b_parity.py::test_codebase_graph_and_tauri_shell_exist PASSED [ 58%]\ntests/test_chunk1c_fairlight.py::test_fairlight_audio_analyze_clean_master_cli_and_api PASSED [ 66%]\ntests/test_chunk1d_deliver.py::test_cache_janitor_48h_ttl_and_safety_boundaries PASSED [ 75%]\ntests/test_chunk1d_deliver.py::test_cache_janitor_cli_and_api_parity_and_sweep PASSED [ 83%]\ntests/test_chunk1d_deliver.py::test_chunk1d_packaging_and_skill_assets_exist PASSED [ 91%]\ntests/test_chunk2a_color.py::test_color_pipeline_cli_api_parity_and_before_after_png PASSED [100%]\n\n=============================== warnings summary ===============================\n.venv/lib/python3.14/site-packages/fastapi/testclient.py:1\n  /Users/kanchannath/Coding/NeuVinci-AI/.venv/lib/python3.14/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.\n    from starlette.testclient import TestClient as TestClient  # noqa\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n======================== 12 passed, 1 warning in 2.52s =========================",
       "stderr_tail": "/Users/kanchannath/Coding/NeuVinci-AI/.venv/lib/python3.14/site-packages/pytest_asyncio/plugin.py:306: PytestDeprecationWarning: The configuration option \"asyncio_default_fixture_loop_scope\" is unset.\nThe event loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to \"function\" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: \"function\", \"class\", \"module\", \"package\", \"session\". Set it to \"fixture-scope\" to keep the current behavior.\n\n  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))"
     },
     {
@@ -19,7 +19,7 @@
       "cwd": "/Users/kanchannath/Coding/NeuVinci-AI/apps/web-ui",
       "passed": true,
       "exit_code": 0,
-      "stdout_tail": "> vitest run\n\n\n RUN  v2.1.9 /Users/kanchannath/Coding/NeuVinci-AI/apps/web-ui\n\n \u2713 src/__tests__/timelineStore.test.ts (5 tests) 3ms\n \u2713 src/__tests__/DeliverPage.test.tsx (2 tests) 79ms\n \u2713 src/__tests__/FairlightPage.test.tsx (2 tests) 150ms\n \u2713 src/__tests__/EditPage.test.tsx (4 tests) 282ms\n\n Test Files  4 passed (4)\n      Tests  13 passed (13)\n   Start at  00:11:37\n   Duration  1.10s (transform 185ms, setup 263ms, collect 698ms, tests 515ms, environment 1.46s, prepare 203ms)\n",
+      "stdout_tail": "\n\n RUN  v2.1.9 /Users/kanchannath/Coding/NeuVinci-AI/apps/web-ui\n\n \u2713 src/__tests__/timelineStore.test.ts (5 tests) 3ms\n \u2713 src/__tests__/DeliverPage.test.tsx (2 tests) 89ms\n \u2713 src/__tests__/ColorPage.test.tsx (2 tests) 132ms\n \u2713 src/__tests__/FairlightPage.test.tsx (2 tests) 164ms\n \u2713 src/__tests__/EditPage.test.tsx (4 tests) 310ms\n\n Test Files  5 passed (5)\n      Tests  15 passed (15)\n   Start at  00:29:24\n   Duration  1.20s (transform 223ms, setup 345ms, collect 1.13s, tests 699ms, environment 1.92s, prepare 249ms)\n",
       "stderr_tail": ""
     },
     {
@@ -37,7 +37,7 @@
       "cwd": "/Users/kanchannath/Coding/NeuVinci-AI/apps/web-ui",
       "passed": true,
       "exit_code": 0,
-      "stdout_tail": "\n> neuvinci-web-ui@0.1.0 build\n> tsc --noEmit && vite build\n\nvite v6.4.6 building for production...\ntransforming...\n\u2713 1596 modules transformed.\nrendering chunks...\ncomputing gzip size...\ndist/index.html                   0.41 kB \u2502 gzip:  0.29 kB\ndist/assets/index-BB8wiina.css    3.48 kB \u2502 gzip:  1.27 kB\ndist/assets/index-1_2qnLJk.js   312.62 kB \u2502 gzip: 90.73 kB\n\u2713 built in 810ms",
+      "stdout_tail": "\n> neuvinci-web-ui@0.1.0 build\n> tsc --noEmit && vite build\n\nvite v6.4.6 building for production...\ntransforming...\n\u2713 1597 modules transformed.\nrendering chunks...\ncomputing gzip size...\ndist/index.html                   0.41 kB \u2502 gzip:  0.29 kB\ndist/assets/index-BB8wiina.css    3.48 kB \u2502 gzip:  1.27 kB\ndist/assets/index-CX0Ac7Nm.js   323.55 kB \u2502 gzip: 93.16 kB\n\u2713 built in 994ms",
       "stderr_tail": ""
     },
     {
@@ -46,7 +46,7 @@
       "cwd": "/Users/kanchannath/Coding/NeuVinci-AI",
       "passed": true,
       "exit_code": 0,
-      "stdout_tail": "{\"ok\": true, \"last_synced\": \"2026-12-08T00:11:41+05:30\", \"stats\": {\"total_nodes\": 22, \"done\": 17, \"in_progress\": 0, \"planned\": 5}}",
+      "stdout_tail": "{\"ok\": true, \"last_synced\": \"2026-12-08T00:29:29+05:30\", \"stats\": {\"total_nodes\": 22, \"done\": 18, \"in_progress\": 0, \"planned\": 4}}",
       "stderr_tail": ""
     }
   ]
