@@ -1,0 +1,1177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>NeuVinci AI — Codebase Knowledge Graph</title>
+<style>
+  /* Authentic DaVinci Resolve Dark NLE Design Tokens (Zero AI-Slop) */
+  :root {
+    --bg-canvas: #16171a;
+    --bg-panel: #1e1f23;
+    --bg-panel-alt: #24262b;
+    --bg-header: #191a1e;
+    --bg-input: #131417;
+    --border-hairline: #2f3138;
+    --border-strong: #41444e;
+    --text-primary: #d8dbe2;
+    --text-secondary: #9297a3;
+    --text-muted: #666b76;
+    --accent-playhead: #e0463c;
+    --accent-v1: #3b78b8;
+    --accent-v2: #2f8f83;
+    --accent-a1: #3c8c58;
+    --accent-amber: #c98a32;
+    --accent-slate: #6f7688;
+    --status-done: #3c9c64;
+    --status-progress: #d18f2b;
+    --status-planned: #5c6270;
+    --font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+    --font-mono: "SF Mono", ui-monospace, Menlo, Monaco, Consolas, monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    background: var(--bg-canvas); color: var(--text-primary);
+    font-family: var(--font-ui); font-size: 12px;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Top Resolve-style Toolbar */
+  .topbar {
+    height: 40px; background: var(--bg-header);
+    border-bottom: 1px solid var(--border-hairline);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 12px; gap: 10px; user-select: none;
+  }
+  .brand {
+    display: flex; align-items: center; gap: 8px; font-weight: 600;
+    font-size: 13px; letter-spacing: 0.2px; white-space: nowrap;
+  }
+  .brand-dot {
+    width: 9px; height: 9px; border-radius: 2px;
+    background: var(--accent-playhead); display: inline-block;
+  }
+  .brand-sub { color: var(--text-muted); font-weight: 400; font-size: 11px; }
+
+  .controls {
+    display: flex; align-items: center; gap: 6px; flex-wrap: nowrap;
+  }
+  .search-input {
+    width: 220px; height: 26px; padding: 0 8px;
+    background: var(--bg-input); color: var(--text-primary);
+    border: 1px solid var(--border-hairline); border-radius: 3px;
+    font-size: 11.5px; outline: none;
+  }
+  .search-input:focus { border-color: var(--accent-v1); }
+
+  .seg-group {
+    display: inline-flex; border: 1px solid var(--border-hairline);
+    border-radius: 3px; overflow: hidden; background: var(--bg-input);
+  }
+  .seg-btn {
+    height: 24px; padding: 0 9px; border: none; background: transparent;
+    color: var(--text-secondary); font-size: 11px; cursor: pointer;
+    border-right: 1px solid var(--border-hairline);
+  }
+  .seg-btn:last-child { border-right: none; }
+  .seg-btn:hover { background: var(--bg-panel-alt); color: var(--text-primary); }
+  .seg-btn.active { background: #2f333d; color: #ffffff; font-weight: 600; }
+
+  .btn {
+    height: 26px; padding: 0 10px; border-radius: 3px;
+    border: 1px solid var(--border-strong); background: var(--bg-panel-alt);
+    color: var(--text-primary); font-size: 11px; font-weight: 500;
+    cursor: pointer; white-space: nowrap;
+  }
+  .btn:hover { background: #31343d; }
+  .btn-primary {
+    background: #2b5482; border-color: #3d72ad; color: #eef5ff;
+  }
+  .btn-primary:hover { background: #33649b; }
+
+  /* Main Workspace */
+  .workspace {
+    display: flex; width: 100%; height: calc(100% - 40px - 26px);
+  }
+
+  /* Viewport Canvas */
+  .viewport {
+    flex: 1; position: relative; overflow: hidden; cursor: grab;
+    background-color: var(--bg-canvas);
+    background-image:
+      linear-gradient(to right, rgba(255,255,255,0.025) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(255,255,255,0.025) 1px, transparent 1px);
+    background-size: 32px 32px;
+  }
+  .viewport.dragging { cursor: grabbing; }
+
+  .stage {
+    position: absolute; top: 0; left: 0;
+    transform-origin: 0 0;
+  }
+
+  svg.edges-layer {
+    position: absolute; top: 0; left: 0;
+    width: 1800px; height: 1400px; pointer-events: none;
+    overflow: visible;
+  }
+  .edge-path {
+    fill: none; stroke: #474b57; stroke-width: 1.5;
+    transition: stroke 0.15s, opacity 0.15s;
+  }
+  .edge-path.type-2way_sync { stroke: #3b78b8; stroke-dasharray: 4 3; }
+  .edge-path.type-drives_via_cli { stroke: #c98a32; }
+  .edge-path.type-hosts_webview { stroke: #2f8f83; }
+  .edge-path.highlighted { stroke-width: 2.4; stroke: #e0463c; opacity: 1 !important; }
+  .edge-path.dimmed { opacity: 0.14; }
+
+  /* Node Cards (DaVinci Resolve Fusion Node Aesthetic) */
+  .node {
+    position: absolute; width: 236px;
+    background: var(--bg-panel);
+    border: 1px solid var(--border-strong);
+    border-radius: 3px;
+    cursor: pointer; user-select: none;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.45);
+    transition: border-color 0.12s, opacity 0.15s;
+  }
+  .node:hover { border-color: #7c8599; }
+  .node.selected {
+    border-color: var(--accent-playhead);
+    box-shadow: 0 0 0 1px var(--accent-playhead), 0 4px 12px rgba(0,0,0,0.6);
+  }
+  .node.dimmed { opacity: 0.22; }
+
+  .node-head {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 5px 8px; background: var(--bg-panel-alt);
+    border-bottom: 1px solid var(--border-hairline);
+    border-top-left-radius: 2px; border-top-right-radius: 2px;
+  }
+  .node-tag {
+    font-family: var(--font-mono); font-size: 10px; font-weight: 600;
+    color: var(--text-secondary); letter-spacing: 0.3px;
+  }
+  .status-pill {
+    font-size: 9.5px; font-weight: 600; text-transform: uppercase;
+    padding: 1px 5px; border-radius: 2px; letter-spacing: 0.4px;
+  }
+  .status-done { background: rgba(60,156,100,0.2); color: #67d494; border: 1px solid rgba(60,156,100,0.5); }
+  .status-in_progress { background: rgba(209,143,43,0.2); color: #f0b85a; border: 1px solid rgba(209,143,43,0.5); }
+  .status-planned { background: rgba(92,98,112,0.22); color: #9fa6b5; border: 1px solid rgba(92,98,112,0.45); }
+
+  .node-body { padding: 7px 8px 8px; }
+  .node-title {
+    font-size: 12px; font-weight: 600; color: #eceff4;
+    line-height: 1.3; margin-bottom: 4px;
+  }
+  .node-summary {
+    font-size: 10.5px; color: var(--text-secondary);
+    line-height: 1.35; display: -webkit-box;
+    -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .node-bar { height: 2px; width: 100%; }
+  .cat-core .node-bar { background: var(--accent-playhead); }
+  .cat-backend .node-bar { background: var(--accent-v1); }
+  .cat-cli .node-bar { background: var(--accent-amber); }
+  .cat-media .node-bar { background: var(--accent-v2); }
+  .cat-ai_engine .node-bar { background: var(--accent-a1); }
+  .cat-skills .node-bar { background: #9b6fc7; }
+  .cat-frontend .node-bar { background: #4a8ad4; }
+  .cat-desktop .node-bar { background: #6e7b8f; }
+  .cat-infra .node-bar { background: #5a9c9c; }
+  .cat-phase2 .node-bar { background: #776b8c; }
+
+  /* Right Inspector Panel */
+  .inspector {
+    width: 340px; background: var(--bg-panel);
+    border-left: 1px solid var(--border-hairline);
+    display: flex; flex-direction: column; overflow: hidden;
+  }
+  .inspector-head {
+    height: 32px; padding: 0 12px; background: var(--bg-header);
+    border-bottom: 1px solid var(--border-hairline);
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 11px; font-weight: 600; color: var(--text-secondary);
+    text-transform: uppercase; letter-spacing: 0.6px;
+  }
+  .inspector-body {
+    flex: 1; overflow-y: auto; padding: 12px;
+    display: flex; flex-direction: column; gap: 12px;
+  }
+  .insp-section {
+    border: 1px solid var(--border-hairline);
+    background: var(--bg-panel-alt); border-radius: 3px; padding: 9px 10px;
+  }
+  .insp-label {
+    font-size: 10px; text-transform: uppercase; letter-spacing: 0.5px;
+    color: var(--text-muted); margin-bottom: 5px; font-weight: 600;
+  }
+  .insp-title { font-size: 14px; font-weight: 600; color: #f2f4f8; margin-bottom: 4px; }
+  .insp-meta {
+    display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px;
+    font-family: var(--font-mono); font-size: 10.5px;
+  }
+  .meta-chip {
+    background: var(--bg-input); border: 1px solid var(--border-hairline);
+    padding: 2px 6px; border-radius: 2px; color: var(--text-secondary);
+  }
+  .insp-list { list-style: none; display: flex; flex-direction: column; gap: 4px; }
+  .insp-list li {
+    font-family: var(--font-mono); font-size: 10.5px; color: #c7cdd8;
+    background: var(--bg-input); padding: 4px 6px; border-radius: 2px;
+    border: 1px solid var(--border-hairline); word-break: break-all;
+  }
+  .insp-contract li {
+    font-family: var(--font-ui); font-size: 11px; color: var(--text-primary);
+    word-break: normal; line-height: 1.35;
+  }
+
+  /* Zoom HUD */
+  .zoom-hud {
+    position: absolute; bottom: 12px; left: 12px;
+    display: flex; gap: 4px; background: var(--bg-panel);
+    border: 1px solid var(--border-hairline); border-radius: 3px; padding: 3px;
+  }
+  .zoom-hud button {
+    width: 24px; height: 22px; background: var(--bg-panel-alt);
+    color: var(--text-primary); border: 1px solid var(--border-hairline);
+    border-radius: 2px; cursor: pointer; font-size: 12px;
+  }
+  .zoom-hud button:hover { background: #343742; }
+  .zoom-pct {
+    min-width: 42px; text-align: center; line-height: 22px;
+    font-family: var(--font-mono); font-size: 10.5px; color: var(--text-secondary);
+  }
+
+  /* Bottom Resolve-style Status Bar */
+  .statusbar {
+    height: 26px; background: var(--bg-header);
+    border-top: 1px solid var(--border-hairline);
+    padding: 0 12px; display: flex; align-items: center; justify-content: space-between;
+    font-size: 11px; color: var(--text-secondary);
+  }
+  .stat-row { display: flex; gap: 14px; font-family: var(--font-mono); font-size: 10.5px; }
+  .toast {
+    position: fixed; bottom: 38px; right: 356px;
+    background: #233b2d; color: #9cf0be; border: 1px solid #3c9c64;
+    padding: 6px 12px; border-radius: 3px; font-size: 11.5px;
+    opacity: 0; pointer-events: none; transition: opacity 0.2s;
+  }
+  .toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span>NeuVinci AI</span>
+      <span class="brand-sub">Codebase Knowledge Graph</span>
+    </div>
+    <div class="controls">
+      <input id="searchInput" class="search-input" type="text" placeholder="Search nodes, paths, contracts..." />
+      <div class="seg-group" id="phaseFilter">
+        <button class="seg-btn active" data-phase="all">All Phases</button>
+        <button class="seg-btn" data-phase="1">Phase 1</button>
+        <button class="seg-btn" data-phase="2">Phase 2</button>
+      </div>
+      <div class="seg-group" id="statusFilter">
+        <button class="seg-btn active" data-status="all">All</button>
+        <button class="seg-btn" data-status="done">Done</button>
+        <button class="seg-btn" data-status="in_progress">Active</button>
+        <button class="seg-btn" data-status="planned">Planned</button>
+      </div>
+      <button class="btn" id="fitBtn" title="Fit graph to view">Fit</button>
+      <button class="btn btn-primary" id="copyBootBtn">Copy Next-Agent Boot Prompt</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <section class="viewport" id="viewport">
+      <div class="stage" id="stage">
+        <svg class="edges-layer" id="edgesSvg">
+          <defs>
+            <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#5b6070"></path>
+            </marker>
+          </defs>
+        </svg>
+        <div id="nodesLayer"></div>
+      </div>
+      <div class="zoom-hud">
+        <button id="zoomOut">−</button>
+        <span class="zoom-pct" id="zoomPct">85%</span>
+        <button id="zoomIn">+</button>
+        <button id="zoomReset" title="Reset View" style="width:auto;padding:0 6px;font-size:10px;">1:1</button>
+      </div>
+    </section>
+
+    <aside class="inspector">
+      <div class="inspector-head">
+        <span>Node Inspector</span>
+        <span id="inspChunk" style="font-family:var(--font-mono);color:var(--text-primary);">—</span>
+      </div>
+      <div class="inspector-body" id="inspectorBody">
+        <div class="insp-section">
+          <div class="insp-label">Select a Node</div>
+          <p style="color:var(--text-secondary);line-height:1.45;">
+            Click any node on the canvas to inspect its file paths, Human-AI parity contracts, and architecture edges.
+          </p>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <footer class="statusbar">
+    <div class="stat-row" id="statsRow"></div>
+    <div id="syncTime" style="font-family:var(--font-mono);font-size:10.5px;"></div>
+  </footer>
+
+  <div class="toast" id="toast">Copied to clipboard</div>
+
+<script>
+/* __NEUVINCI_GRAPH_START__ */
+const GRAPH_DATA = {
+  "schema_version": "1.0.0",
+  "project_name": "NeuVinci AI",
+  "repo_root": "/Users/kanchannath/Coding/NeuVinci-AI",
+  "notion_blueprint_url": "https://app.notion.com/p/42f4ee2e9d6c807ca4ecdd3c711355f8",
+  "last_synced": "2026-12-07T23:55:29+05:30",
+  "stats": {
+    "total_nodes": 22,
+    "done": 14,
+    "in_progress": 0,
+    "planned": 8
+  },
+  "nodes": [
+    {
+      "id": "neuvinci-root",
+      "label": "NeuVinci AI Monorepo",
+      "category": "core",
+      "phase": 1,
+      "chunk": "1A",
+      "status": "done",
+      "x": 520,
+      "y": 40,
+      "paths": [
+        "pyproject.toml",
+        "README.md",
+        "AGENTS.md",
+        "pipeline_order.json"
+      ],
+      "contracts": [
+        "Human-AI 100% Bidirectional Control Parity",
+        "Reference-only media linking (zero raw copies)",
+        "Cool Mode default (--profile cool) on MacBook M2"
+      ],
+      "summary": "Offline-first, AI-native macOS video editor replacing DaVinci Resolve (6.34 GB) with a ~1.5 GB footprint."
+    },
+    {
+      "id": "codebase-graph",
+      "label": "Codebase Knowledge Graph",
+      "category": "infra",
+      "phase": 1,
+      "chunk": "1A",
+      "status": "done",
+      "x": 140,
+      "y": 40,
+      "paths": [
+        ".neuvinci-graph/codebase-graph.json",
+        ".neuvinci-graph/index.html",
+        "scripts/update_graph.py"
+      ],
+      "contracts": [
+        "Cold-start agent boot context (~2,500 tokens)",
+        "Auto-synced at end of every chunk via scripts/update_graph.py"
+      ],
+      "summary": "Machine-readable architecture graph + self-contained Resolve-styled interactive node tree visualizer."
+    },
+    {
+      "id": "project-schema",
+      "label": "project.json v1 Schema & Store",
+      "category": "core",
+      "phase": 1,
+      "chunk": "1A",
+      "status": "done",
+      "x": 520,
+      "y": 175,
+      "paths": [
+        "backend/neuvinci/core/schema.py",
+        "backend/neuvinci/core/project_store.py",
+        "backend/neuvinci/core/config.py"
+      ],
+      "contracts": [
+        "schema_version: 1.0.0",
+        "link_mode: reference_only (never copies raw footage)",
+        "Tracks V1-V4 & A1-A4 + audio_master_chain + color_nodes + markers + cache_meta (48h TTL)",
+        "Atomic JSON read/write + active_selection.json bridge"
+      ],
+      "summary": "Single source of truth for timeline, media pool, DSP chains, color nodes, and 2-way GUI/CLI sync."
+    },
+    {
+      "id": "fastapi-sidecar",
+      "label": "FastAPI Local Sidecar (127.0.0.1:8430)",
+      "category": "backend",
+      "phase": 1,
+      "chunk": "1A",
+      "status": "done",
+      "x": 270,
+      "y": 310,
+      "paths": [
+        "backend/neuvinci/api/server.py",
+        "backend/neuvinci/api/routes_project.py",
+        "backend/neuvinci/api/routes_pipeline.py",
+        "backend/neuvinci/api/routes_media.py"
+      ],
+      "contracts": [
+        "HTTP REST + WebSocket /ws/project/{project_id} live hot-reload",
+        "100% endpoint parity with neuvinci CLI commands",
+        "Zero external API keys required"
+      ],
+      "summary": "Local Python HTTP/WebSocket API bridging the React/Tauri GUI with FFmpeg and SilenceCut engines."
+    },
+    {
+      "id": "typer-cli",
+      "label": "Typer neuvinci CLI (--json)",
+      "category": "cli",
+      "phase": 1,
+      "chunk": "1A",
+      "status": "done",
+      "x": 770,
+      "y": 310,
+      "paths": [
+        "backend/neuvinci/cli/main.py"
+      ],
+      "contracts": [
+        "Compact --json output on every command (suppresses noisy FFmpeg stderr)",
+        "Commands: init, status, inspect, contact-sheet, pipeline, rough-cut, transcribe, captions, layout, broll, pause, transition, preview-cache, open, export, clean-cache",
+        "Calls exact same service layer as FastAPI sidecar"
+      ],
+      "summary": "Agent-agnostic CLI allowing Gemini Tasks, Claude Code, Codex, and Antigravity to edit in ~500-1500 tokens."
+    },
+    {
+      "id": "ffmpeg-videotoolbox",
+      "label": "FFmpeg VideoToolbox Engine",
+      "category": "media",
+      "phase": 1,
+      "chunk": "1A",
+      "status": "done",
+      "x": 270,
+      "y": 465,
+      "paths": [
+        "backend/neuvinci/media/ffmpeg_engine.py",
+        "backend/neuvinci/media/probe.py"
+      ],
+      "contracts": [
+        "Apple Silicon h264_videotoolbox / hevc_videotoolbox hardware offload",
+        "Cool Mode thread caps vs Max Mode override",
+        "720p proxy generation, inspect --at --grid (x%/y% overlay), contact-sheet, preview-cache, 1080p/2K export"
+      ],
+      "summary": "Hardware-accelerated media inspection, proxy scrubbing, visual grid snapshots, and VideoToolbox export."
+    },
+    {
+      "id": "silencecut-engines",
+      "label": "SilenceCut Core Engines (VAD / Whisper / B-Roll)",
+      "category": "ai_engine",
+      "phase": 1,
+      "chunk": "1A",
+      "status": "done",
+      "x": 770,
+      "y": 465,
+      "paths": [
+        "backend/neuvinci/engines/vad_roughcut.py",
+        "backend/neuvinci/engines/transcribe_captions.py",
+        "backend/neuvinci/engines/broll_director.py",
+        "backend/neuvinci/engines/layout_transitions.py",
+        "backend/neuvinci/engines/pipeline_runner.py"
+      ],
+      "contracts": [
+        "Silero VAD rough-cut with --preserve-pauses & FFmpeg silencedetect fallback",
+        "mlx-whisper (base-mlx / turbo-q4) word-level captions on V3",
+        "Google Flow B-roll folder + .md/.json manifest placement on V2",
+        "3-mode filming layout (facecam / screen-pip / vertical-follow) & transitions"
+      ],
+      "summary": "Migrated & upgraded SilenceCut automation engines writing non-destructively to project.json tracks."
+    },
+    {
+      "id": "skills-phase1a",
+      "label": "Specialist Agent Skills (Phase 1A)",
+      "category": "skills",
+      "phase": 1,
+      "chunk": "1A",
+      "status": "done",
+      "x": 1110,
+      "y": 310,
+      "paths": [
+        "skills/neuvinci-director/SKILL.md",
+        "skills/neuvinci-roughcut-editor/SKILL.md",
+        "skills/neuvinci-caption-editor/SKILL.md",
+        "skills/neuvinci-broll-editor/SKILL.md"
+      ],
+      "contracts": [
+        "Strict track ownership & Do-NOT-touch boundaries",
+        "Portable across Gemini Tasks, Antigravity, Claude Code, Codex"
+      ],
+      "summary": "Scoped multi-agent SKILL.md definitions for Director, Rough-Cut, Captions, and B-Roll specialists."
+    },
+    {
+      "id": "desktop-tauri",
+      "label": "Tauri v2 macOS Shell (.app / .dmg)",
+      "category": "desktop",
+      "phase": 1,
+      "chunk": "1B",
+      "status": "done",
+      "x": 90,
+      "y": 635,
+      "paths": [
+        "apps/desktop-tauri"
+      ],
+      "contracts": [
+        "Native macOS Top Menu Bar (DaVinci Resolve style)",
+        "Ad-hoc signed NeuVinci AI.app + NeuVinci_AI_aarch64.dmg (~25-40 MB)",
+        "Thin IPC wrapper (swappable with Electron adapter)"
+      ],
+      "summary": "Lightweight native macOS desktop shell hosting the Resolve-style React 19 Edit/Fairlight/Deliver UI."
+    },
+    {
+      "id": "edit-page-ui",
+      "label": "Edit Page (Resolve Dark NLE UI)",
+      "category": "frontend",
+      "phase": 1,
+      "chunk": "1B",
+      "status": "done",
+      "x": 380,
+      "y": 635,
+      "paths": [
+        "apps/web-ui/src/pages/EditPage.tsx",
+        "apps/web-ui/src/styles/tokens.css",
+        "apps/web-ui/src/store/timelineStore.ts"
+      ],
+      "contracts": [
+        "100% authentic DaVinci Resolve dark neutral UI (zero AI slop)",
+        "Magnetic Timeline (V1-V4, A1-A4), Media Pool, Viewer + Full Preview, Inspector",
+        "Live hot-reload via project.json watcher + Undo/Redo Zustand store"
+      ],
+      "summary": "Core Resolve-style Edit Page built by 6-7 parallel specialist subagents with full Human-AI parity."
+    },
+    {
+      "id": "ai-reference-bridge",
+      "label": "AI Reference Bridge & Collapsible Drawer",
+      "category": "frontend",
+      "phase": 1,
+      "chunk": "1B",
+      "status": "done",
+      "x": 670,
+      "y": 635,
+      "paths": [
+        "apps/web-ui/src/components/AIReferenceBridge.tsx",
+        "apps/web-ui/src/components/AIAgentDrawer.tsx"
+      ],
+      "contracts": [
+        "Mode 1 (active now, $0 API): writes .neuvinci/active_selection.json + copies reference tag",
+        "Mode 2 (future-ready): collapsible Resolve-styled AI Agent chat panel"
+      ],
+      "summary": "Select clip/range/(x%,y%) in GUI to hand exact context to external AI coding agents instantly."
+    },
+    {
+      "id": "fairlight-dsp",
+      "label": "Fairlight + Audacity Audio DSP Engine",
+      "category": "ai_engine",
+      "phase": 1,
+      "chunk": "1C",
+      "status": "done",
+      "x": 240,
+      "y": 785,
+      "paths": [
+        "backend/neuvinci/engines/audio_dsp.py",
+        "backend/neuvinci/engines/sfx_bgm.py"
+      ],
+      "contracts": [
+        "pedalboard + pyloudnorm + DeepFilterNet/RNNoise offline voice cleanup",
+        "neuvinci audio analyze --json (LUFS, true peak, noise floor, sibilance)",
+        "-14 LUFS mastering, 224-tag local sfx_library link, Auto-BGM ducking"
+      ],
+      "summary": "Studio-grade local Python audio DSP, noise reduction, Auto-SFX leveling, and YouTube -14 LUFS mastering."
+    },
+    {
+      "id": "fairlight-ui",
+      "label": "Fairlight Page (Mixer & Waveform UI)",
+      "category": "frontend",
+      "phase": 1,
+      "chunk": "1C",
+      "status": "done",
+      "x": 540,
+      "y": 785,
+      "paths": [
+        "apps/web-ui/src/pages/FairlightPage.tsx"
+      ],
+      "contracts": [
+        "A1-A4 faders, mute/solo/pan, live LUFS/peak meters",
+        "Zoomable waveform editor, Parametric EQ, Compressor, De-Esser rack"
+      ],
+      "summary": "Resolve Fairlight + Audacity unified audio studio page synced 2-way with audio_master_chain."
+    },
+    {
+      "id": "skills-phase1c",
+      "label": "Audio & SFX Specialist Skills",
+      "category": "skills",
+      "phase": 1,
+      "chunk": "1C",
+      "status": "done",
+      "x": 850,
+      "y": 785,
+      "paths": [
+        "skills/neuvinci-audio-engineer/SKILL.md",
+        "skills/neuvinci-sfx-designer/SKILL.md"
+      ],
+      "contracts": [
+        "Audio Engineer owns A1 DSP + A4 BGM + Master Bus",
+        "SFX Designer owns A2/A3 SFX tracks only"
+      ],
+      "summary": "Dedicated specialist SKILL.md agents for Fairlight audio engineering and story/animation SFX."
+    },
+    {
+      "id": "deliver-page",
+      "label": "Deliver Page & Render Queue",
+      "category": "frontend",
+      "phase": 1,
+      "chunk": "1D",
+      "status": "planned",
+      "x": 240,
+      "y": 935,
+      "paths": [
+        "apps/web-ui/src/pages/DeliverPage.tsx"
+      ],
+      "contracts": [
+        "1-click YouTube Shorts (1080x1920 9:16) & 2K Long-Form (2560x1440 16:9) presets",
+        "Cool Mode / Max Speed toggle + VideoToolbox render queue"
+      ],
+      "summary": "Resolve-style Deliver page for hardware-accelerated 1080p/2K exports."
+    },
+    {
+      "id": "cache-janitor",
+      "label": "48h Auto-Cache Janitor & launchd",
+      "category": "infra",
+      "phase": 1,
+      "chunk": "1D",
+      "status": "planned",
+      "x": 540,
+      "y": 935,
+      "paths": [
+        "backend/neuvinci/core/cache_janitor.py",
+        "scripts/com.neuvinci.cachejanitor.plist"
+      ],
+      "contracts": [
+        "Deletes only expired cache/ (>48h TTL) unless pinned: true",
+        "Never touches raw linked media, project.json, or exports"
+      ],
+      "summary": "256 GB SSD guardrail running on app launch, CLI hook, and daily macOS launchd background sweep."
+    },
+    {
+      "id": "skills-phase1d",
+      "label": "Delivery Engineer Skill",
+      "category": "skills",
+      "phase": 1,
+      "chunk": "1D",
+      "status": "planned",
+      "x": 850,
+      "y": 935,
+      "paths": [
+        "skills/neuvinci-delivery-engineer/SKILL.md"
+      ],
+      "contracts": [
+        "Owns preview-cache, export, clean-cache, open",
+        "Never modifies creative timeline edits"
+      ],
+      "summary": "Pre-flight check, VideoToolbox export, and SSD cache hygiene specialist agent."
+    },
+    {
+      "id": "color-page",
+      "label": "Color Page & AI Colorist",
+      "category": "phase2",
+      "phase": 2,
+      "chunk": "2A",
+      "status": "planned",
+      "x": 240,
+      "y": 1105,
+      "paths": [
+        "backend/neuvinci/engines/color_pipeline.py",
+        "apps/web-ui/src/pages/ColorPage.tsx",
+        "skills/neuvinci-colorist/SKILL.md"
+      ],
+      "contracts": [
+        "JSON Node Color Pipeline (Denoise -> WB -> Lift/Gamma/Gain -> Skin-Tone -> .cube LUT -> CAS -> Vignette)",
+        "Visual before/after inspect verification loop"
+      ],
+      "summary": "Phase 2 AI-driven Color Page with manual Resolve color wheels and Facecam Pro polish."
+    },
+    {
+      "id": "fusion-motion",
+      "label": "Fusion Page & Playwright/Remotion Engine",
+      "category": "phase2",
+      "phase": 2,
+      "chunk": "2B",
+      "status": "planned",
+      "x": 580,
+      "y": 1105,
+      "paths": [
+        "packages/motion-engine",
+        "apps/web-ui/src/pages/FusionPage.tsx",
+        "skills/neuvinci-motion-designer/SKILL.md"
+      ],
+      "contracts": [
+        "Shared interface: render_scene(spec) -> transparent_clip",
+        "Primary: Playwright + React/SVG/GSAP/Three.js -> FFmpeg (MIT free); Swappable: Remotion",
+        "15-20 reusable YouTube animation templates + GUI sliders"
+      ],
+      "summary": "Phase 2 code + node hybrid motion graphics compositor for curved arrows, callouts, and 3D UI cards."
+    },
+    {
+      "id": "swift-screen-recorder",
+      "label": "Swift ScreenCaptureKit + cursor.json Helper",
+      "category": "phase2",
+      "phase": 2,
+      "chunk": "2C",
+      "status": "planned",
+      "x": 920,
+      "y": 1105,
+      "paths": [
+        "native/swift-recorder"
+      ],
+      "contracts": [
+        "Retina/2K ScreenCaptureKit + 60fps CGEvent cursor.json",
+        "Powers Screen-Studio-style vertical mouse-follow Shorts"
+      ],
+      "summary": "Phase 2 ~150-line native Swift helper for smooth macOS screen and cursor recording."
+    },
+    {
+      "id": "swift-vision-cutout",
+      "label": "Swift Apple Vision Subject Cutout",
+      "category": "phase2",
+      "phase": 2,
+      "chunk": "2C",
+      "status": "planned",
+      "x": 1180,
+      "y": 1105,
+      "paths": [
+        "native/swift-vision-cutout"
+      ],
+      "contracts": [
+        "VNGeneratePersonSegmentationRequest on Apple Neural Engine (0 MB weights)",
+        "Powers text-behind-person and smart circular facecam"
+      ],
+      "summary": "Phase 2 ~80-line native Swift helper using macOS Apple Vision for instant subject segmentation."
+    },
+    {
+      "id": "electron-adapter",
+      "label": "Swappable Electron Adapter (Optional)",
+      "category": "phase2",
+      "phase": 2,
+      "chunk": "2C",
+      "status": "planned",
+      "x": 90,
+      "y": 785,
+      "paths": [
+        "apps/desktop-electron"
+      ],
+      "contracts": [
+        "Implements identical IPC bridge as apps/desktop-tauri"
+      ],
+      "summary": "Optional drop-in Electron shell adapter if ever needed instead of Tauri v2."
+    }
+  ],
+  "edges": [
+    {
+      "from": "neuvinci-root",
+      "to": "codebase-graph",
+      "type": "contains"
+    },
+    {
+      "from": "neuvinci-root",
+      "to": "project-schema",
+      "type": "contains"
+    },
+    {
+      "from": "project-schema",
+      "to": "fastapi-sidecar",
+      "type": "2way_sync"
+    },
+    {
+      "from": "project-schema",
+      "to": "typer-cli",
+      "type": "2way_sync"
+    },
+    {
+      "from": "fastapi-sidecar",
+      "to": "ffmpeg-videotoolbox",
+      "type": "executes"
+    },
+    {
+      "from": "fastapi-sidecar",
+      "to": "silencecut-engines",
+      "type": "executes"
+    },
+    {
+      "from": "typer-cli",
+      "to": "ffmpeg-videotoolbox",
+      "type": "executes"
+    },
+    {
+      "from": "typer-cli",
+      "to": "silencecut-engines",
+      "type": "executes"
+    },
+    {
+      "from": "skills-phase1a",
+      "to": "typer-cli",
+      "type": "drives_via_cli"
+    },
+    {
+      "from": "desktop-tauri",
+      "to": "edit-page-ui",
+      "type": "hosts_webview"
+    },
+    {
+      "from": "desktop-tauri",
+      "to": "fairlight-ui",
+      "type": "hosts_webview"
+    },
+    {
+      "from": "desktop-tauri",
+      "to": "deliver-page",
+      "type": "hosts_webview"
+    },
+    {
+      "from": "electron-adapter",
+      "to": "edit-page-ui",
+      "type": "hosts_webview"
+    },
+    {
+      "from": "edit-page-ui",
+      "to": "fastapi-sidecar",
+      "type": "2way_sync"
+    },
+    {
+      "from": "edit-page-ui",
+      "to": "ai-reference-bridge",
+      "type": "contains"
+    },
+    {
+      "from": "ai-reference-bridge",
+      "to": "skills-phase1a",
+      "type": "drives_via_cli"
+    },
+    {
+      "from": "fairlight-ui",
+      "to": "fairlight-dsp",
+      "type": "2way_sync"
+    },
+    {
+      "from": "skills-phase1c",
+      "to": "typer-cli",
+      "type": "drives_via_cli"
+    },
+    {
+      "from": "fairlight-dsp",
+      "to": "ffmpeg-videotoolbox",
+      "type": "executes"
+    },
+    {
+      "from": "deliver-page",
+      "to": "ffmpeg-videotoolbox",
+      "type": "executes"
+    },
+    {
+      "from": "deliver-page",
+      "to": "cache-janitor",
+      "type": "executes"
+    },
+    {
+      "from": "skills-phase1d",
+      "to": "typer-cli",
+      "type": "drives_via_cli"
+    },
+    {
+      "from": "color-page",
+      "to": "ffmpeg-videotoolbox",
+      "type": "executes"
+    },
+    {
+      "from": "fusion-motion",
+      "to": "ffmpeg-videotoolbox",
+      "type": "executes"
+    },
+    {
+      "from": "swift-screen-recorder",
+      "to": "silencecut-engines",
+      "type": "2way_sync"
+    },
+    {
+      "from": "swift-vision-cutout",
+      "to": "fusion-motion",
+      "type": "executes"
+    }
+  ]
+};
+/* __NEUVINCI_GRAPH_END__ */
+
+const state = {
+  scale: 0.78,
+  tx: 24,
+  ty: 18,
+  dragging: false,
+  dragStartX: 0,
+  dragStartY: 0,
+  selectedId: "project-schema",
+  phaseFilter: "all",
+  statusFilter: "all",
+  search: ""
+};
+
+const viewport = document.getElementById("viewport");
+const stage = document.getElementById("stage");
+const nodesLayer = document.getElementById("nodesLayer");
+const edgesSvg = document.getElementById("edgesSvg");
+const inspectorBody = document.getElementById("inspectorBody");
+const inspChunk = document.getElementById("inspChunk");
+const zoomPct = document.getElementById("zoomPct");
+const statsRow = document.getElementById("statsRow");
+const syncTime = document.getElementById("syncTime");
+
+const NODE_W = 236;
+const NODE_H = 92;
+
+function applyTransform() {
+  stage.style.transform = `translate(${state.tx}px, ${state.ty}px) scale(${state.scale})`;
+  zoomPct.textContent = `${Math.round(state.scale * 100)}%`;
+}
+
+function matchesFilter(node) {
+  if (state.phaseFilter !== "all" && String(node.phase) !== state.phaseFilter) return false;
+  if (state.statusFilter !== "all" && node.status !== state.statusFilter) return false;
+  if (state.search.trim()) {
+    const q = state.search.trim().toLowerCase();
+    const hay = [
+      node.id, node.label, node.chunk, node.summary,
+      ...(node.paths || []), ...(node.contracts || [])
+    ].join(" ").toLowerCase();
+    if (!hay.includes(q)) return false;
+  }
+  return true;
+}
+
+function renderGraph() {
+  const nodeMap = new Map(GRAPH_DATA.nodes.map(n => [n.id, n]));
+  const visibleSet = new Set(GRAPH_DATA.nodes.filter(matchesFilter).map(n => n.id));
+
+  // Render edges
+  const defs = edgesSvg.querySelector("defs").outerHTML;
+  let pathsHtml = defs;
+  GRAPH_DATA.edges.forEach(e => {
+    const a = nodeMap.get(e.from);
+    const b = nodeMap.get(e.to);
+    if (!a || !b) return;
+    const x1 = a.x + NODE_W / 2;
+    const y1 = a.y + NODE_H;
+    const x2 = b.x + NODE_W / 2;
+    const y2 = b.y;
+    const midY = (y1 + y2) / 2;
+    const d = `M ${x1} ${y1} C ${x1} ${midY}, ${x2} ${midY}, ${x2} ${y2}`;
+    const isHi = state.selectedId && (e.from === state.selectedId || e.to === state.selectedId);
+    const isDim = !(visibleSet.has(e.from) && visibleSet.has(e.to));
+    pathsHtml += `<path class="edge-path type-${e.type} ${isHi ? "highlighted" : ""} ${isDim ? "dimmed" : ""}" d="${d}" marker-end="url(#arrow)" />`;
+  });
+  edgesSvg.innerHTML = pathsHtml;
+
+  // Render nodes
+  nodesLayer.innerHTML = "";
+  GRAPH_DATA.nodes.forEach(node => {
+    const el = document.createElement("div");
+    el.className = `node cat-${node.category || "core"} ${state.selectedId === node.id ? "selected" : ""} ${visibleSet.has(node.id) ? "" : "dimmed"}`;
+    el.style.left = `${node.x}px`;
+    el.style.top = `${node.y}px`;
+    el.innerHTML = `
+      <div class="node-bar"></div>
+      <div class="node-head">
+        <span class="node-tag">P${node.phase} · ${node.chunk}</span>
+        <span class="status-pill status-${node.status}">${node.status.replace("_", " ")}</span>
+      </div>
+      <div class="node-body">
+        <div class="node-title">${node.label}</div>
+        <div class="node-summary">${node.summary}</div>
+      </div>
+    `;
+    el.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      state.selectedId = node.id;
+      renderGraph();
+      renderInspector(node);
+    });
+    nodesLayer.appendChild(el);
+  });
+
+  // Stats
+  const done = GRAPH_DATA.nodes.filter(n => n.status === "done").length;
+  const active = GRAPH_DATA.nodes.filter(n => n.status === "in_progress").length;
+  const planned = GRAPH_DATA.nodes.filter(n => n.status === "planned").length;
+  statsRow.innerHTML = `
+    <span>NODES: ${GRAPH_DATA.nodes.length}</span>
+    <span style="color:#67d494;">DONE: ${done}</span>
+    <span style="color:#f0b85a;">ACTIVE: ${active}</span>
+    <span style="color:#9fa6b5;">PLANNED: ${planned}</span>
+    <span>VISIBLE: ${visibleSet.size}</span>
+  `;
+  syncTime.textContent = `Synced: ${GRAPH_DATA.last_synced || "—"}`;
+}
+
+function renderInspector(node) {
+  if (!node) return;
+  inspChunk.textContent = `P${node.phase} / ${node.chunk}`;
+  const incoming = GRAPH_DATA.edges.filter(e => e.to === node.id);
+  const outgoing = GRAPH_DATA.edges.filter(e => e.from === node.id);
+
+  inspectorBody.innerHTML = `
+    <div class="insp-section">
+      <div class="insp-label">Subsystem</div>
+      <div class="insp-title">${node.label}</div>
+      <p style="color:var(--text-secondary);line-height:1.45;">${node.summary}</p>
+      <div class="insp-meta">
+        <span class="meta-chip">id: ${node.id}</span>
+        <span class="meta-chip">phase: ${node.phase}</span>
+        <span class="meta-chip">status: ${node.status}</span>
+      </div>
+    </div>
+    <div class="insp-section">
+      <div class="insp-label">Owned Paths (${(node.paths || []).length})</div>
+      <ul class="insp-list">
+        ${(node.paths || []).map(p => `<li>${p}</li>`).join("") || "<li>None yet</li>"}
+      </ul>
+    </div>
+    <div class="insp-section">
+      <div class="insp-label">Contracts & Guardrails</div>
+      <ul class="insp-list insp-contract">
+        ${(node.contracts || []).map(c => `<li>${c}</li>`).join("")}
+      </ul>
+    </div>
+    <div class="insp-section">
+      <div class="insp-label">Edges (${incoming.length} in / ${outgoing.length} out)</div>
+      <ul class="insp-list">
+        ${incoming.map(e => `<li>← [${e.type}] ${e.from}</li>`).join("")}
+        ${outgoing.map(e => `<li>→ [${e.type}] ${e.to}</li>`).join("")}
+      </ul>
+    </div>
+  `;
+}
+
+function fitToView() {
+  const xs = GRAPH_DATA.nodes.map(n => n.x);
+  const ys = GRAPH_DATA.nodes.map(n => n.y);
+  const minX = Math.min(...xs), maxX = Math.max(...xs) + NODE_W;
+  const minY = Math.min(...ys), maxY = Math.max(...ys) + NODE_H;
+  const vw = viewport.clientWidth - 48;
+  const vh = viewport.clientHeight - 48;
+  const s = Math.min(1.0, Math.min(vw / (maxX - minX), vh / (maxY - minY)));
+  state.scale = Math.max(0.35, Number(s.toFixed(2)));
+  state.tx = Math.round((viewport.clientWidth - (maxX - minX) * state.scale) / 2 - minX * state.scale);
+  state.ty = Math.round((viewport.clientHeight - (maxY - minY) * state.scale) / 2 - minY * state.scale);
+  applyTransform();
+}
+
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  setTimeout(() => t.classList.remove("show"), 2000);
+}
+
+// Pan & Zoom
+viewport.addEventListener("mousedown", (e) => {
+  state.dragging = true;
+  state.dragStartX = e.clientX - state.tx;
+  state.dragStartY = e.clientY - state.ty;
+  viewport.classList.add("dragging");
+});
+window.addEventListener("mousemove", (e) => {
+  if (!state.dragging) return;
+  state.tx = e.clientX - state.dragStartX;
+  state.ty = e.clientY - state.dragStartY;
+  applyTransform();
+});
+window.addEventListener("mouseup", () => {
+  state.dragging = false;
+  viewport.classList.remove("dragging");
+});
+viewport.addEventListener("wheel", (e) => {
+  e.preventDefault();
+  const rect = viewport.getBoundingClientRect();
+  const mx = e.clientX - rect.left;
+  const my = e.clientY - rect.top;
+  const delta = e.deltaY < 0 ? 1.1 : 0.9;
+  const nextScale = Math.min(1.8, Math.max(0.3, state.scale * delta));
+  state.tx = mx - (mx - state.tx) * (nextScale / state.scale);
+  state.ty = my - (my - state.ty) * (nextScale / state.scale);
+  state.scale = nextScale;
+  applyTransform();
+}, { passive: false });
+
+document.getElementById("zoomIn").onclick = () => { state.scale = Math.min(1.8, state.scale + 0.1); applyTransform(); };
+document.getElementById("zoomOut").onclick = () => { state.scale = Math.max(0.3, state.scale - 0.1); applyTransform(); };
+document.getElementById("zoomReset").onclick = () => { state.scale = 1; state.tx = 20; state.ty = 20; applyTransform(); };
+document.getElementById("fitBtn").onclick = fitToView;
+
+document.getElementById("searchInput").addEventListener("input", (e) => {
+  state.search = e.target.value;
+  renderGraph();
+});
+
+document.querySelectorAll("#phaseFilter .seg-btn").forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll("#phaseFilter .seg-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    state.phaseFilter = btn.dataset.phase;
+    renderGraph();
+  };
+});
+
+document.querySelectorAll("#statusFilter .seg-btn").forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll("#statusFilter .seg-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    state.statusFilter = btn.dataset.status;
+    renderGraph();
+  };
+});
+
+document.getElementById("copyBootBtn").onclick = () => {
+  const doneNodes = GRAPH_DATA.nodes.filter(n => n.status === "done").map(n => `- ${n.id} (${n.chunk}): ${n.paths.join(", ")}`).join("\n");
+  const nextNodes = GRAPH_DATA.nodes.filter(n => n.status !== "done").slice(0, 6).map(n => `- ${n.id} (P${n.phase}/${n.chunk}, ${n.status}): ${n.summary}`).join("\n");
+  const prompt = [
+    `# NeuVinci AI — Next-Agent Cold-Start Boot Prompt`,
+    `Repo: ${GRAPH_DATA.repo_root}`,
+    `Master Blueprint: ${GRAPH_DATA.notion_blueprint_url}`,
+    `Graph File: .neuvinci-graph/codebase-graph.json (read this FIRST instead of scanning the repo)`,
+    ``,
+    `## Completed Subsystems`,
+    doneNodes || "- None yet",
+    ``,
+    `## Next Pending Subsystems`,
+    nextNodes,
+    ``,
+    `## Non-Negotiable Rules`,
+    `1. 100% Bidirectional Human-AI Control Parity (GUI <-> FastAPI <-> CLI <-> project.json).`,
+    `2. Authentic DaVinci Resolve dark neutral NLE UI (zero AI slop / neon gradients).`,
+    `3. Reference-only media linking (never copy raw footage) & Cool Mode default on MacBook M2.`,
+    `4. Run \`python3 scripts/update_graph.py\` before ending the session.`
+  ].join("\n");
+  navigator.clipboard.writeText(prompt).then(() => showToast("Next-Agent Boot Prompt copied!"));
+};
+
+// Initial render
+renderGraph();
+renderInspector(GRAPH_DATA.nodes.find(n => n.id === state.selectedId) || GRAPH_DATA.nodes[0]);
+fitToView();
+</script>
+</body>
+</html>
