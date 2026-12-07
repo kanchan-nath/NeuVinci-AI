@@ -50,7 +50,7 @@ def inspect_cache(project_dir: str | Path) -> dict[str, Any]:
         "cache_dir": str(store.cache_dir),
         "ttl_hours": ttl_hours,
         "pinned": project.cache_meta.pinned,
-        "last_cleaned_at": project.cache_meta.last_cleaned_at,
+        "last_accessed": project.cache_meta.last_accessed,
         "total_files": total_files,
         "total_bytes": total_bytes,
         "total_mb": round(total_bytes / (1024 * 1024), 2),
