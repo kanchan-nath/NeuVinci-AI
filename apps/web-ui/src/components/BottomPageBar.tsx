@@ -1,9 +1,10 @@
 import React from "react";
-import { Clapperboard, Music4, Rocket, Video } from "lucide-react";
+import { Clapperboard, Music4, Palette, Rocket, Video } from "lucide-react";
 import { useTimelineStore, type WorkspacePage } from "../store/timelineStore";
 
-const PHASE1_PAGES: Array<{ id: WorkspacePage; label: string; icon: React.ReactNode }> = [
+const WORKSPACE_PAGES: Array<{ id: WorkspacePage; label: string; icon: React.ReactNode }> = [
   { id: "edit", label: "Edit", icon: <Clapperboard size={15} /> },
+  { id: "color", label: "Color", icon: <Palette size={15} /> },
   { id: "fairlight", label: "Fairlight", icon: <Music4 size={15} /> },
   { id: "deliver", label: "Deliver", icon: <Rocket size={15} /> },
 ];
@@ -44,12 +45,12 @@ export const BottomPageBar: React.FC = () => {
         </span>
       </div>
 
-      {/* Center Resolve Page Switcher — Phase 1: Edit | Fairlight | Deliver (Cut Page excluded) */}
+      {/* Center Resolve Page Switcher — Edit | Color | Fairlight | Deliver (Cut Page excluded) */}
       <nav
         aria-label="Workspace Pages"
         style={{ display: "flex", alignItems: "stretch", height: "100%", gap: 4 }}
       >
-        {PHASE1_PAGES.map((page) => {
+        {WORKSPACE_PAGES.map((page) => {
           const isActive = activePage === page.id;
           return (
             <button
