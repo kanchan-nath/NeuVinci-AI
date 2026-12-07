@@ -10,6 +10,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from neuvinci import __version__
 
 from .routes_audio import router as audio_router
+from .routes_color import router as color_router
 from .routes_media import router as media_router
 from .routes_pipeline import router as pipeline_router
 from .routes_project import router as project_router
@@ -34,6 +35,7 @@ def create_app() -> FastAPI:
     application.include_router(media_router)
     application.include_router(pipeline_router)
     application.include_router(audio_router)
+    application.include_router(color_router)
 
     @application.get("/health")
     def health() -> dict[str, Any]:
