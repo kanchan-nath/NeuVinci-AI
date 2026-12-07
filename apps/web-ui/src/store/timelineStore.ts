@@ -15,7 +15,7 @@ import type {
 } from "../types/project";
 
 export type EditTool = "select" | "trim" | "blade";
-export type WorkspacePage = "edit" | "fairlight" | "deliver";
+export type WorkspacePage = "edit" | "color" | "fairlight" | "deliver";
 export type InspectorTab = "video" | "audio" | "captions";
 
 export interface TrackUIState {
@@ -360,6 +360,8 @@ export interface TimelineStoreState {
   updateA1Chain: (patch: Partial<NeuVinciProject["audio_master_chain"]["A1"]>) => void;
   updateA4Chain: (patch: Partial<NeuVinciProject["audio_master_chain"]["A4"]>) => void;
   setLoudnessTargetLufs: (lufs: number) => void;
+  setCachePinned: (pinned: boolean) => void;
+  updateColorNodes: (patch: Record<string, unknown>) => void;
   moveClip: (track: TrackName, clipId: string, newStartSec: number) => void;
   splitClipAtPlayhead: () => boolean;
   deleteSelectedClip: () => boolean;
@@ -501,6 +503,16 @@ export const useTimelineStore = create<TimelineStoreState>((set, get) => {
       commit((draft) => {
         draft.settings.loudness_target_lufs = lufs;
       }, `Loudness target set to ${lufs} LUFS`),
+
+    setCachePinned: (pinned) =>
+      commit((draft) => {
+        draft.cache_meta.pinned = pinned;
+      }, pinned ? "Project cache pinned" : "Project cache unpinned"),
+
+    updateColorNodes: (patch) =>
+      commit((draft) => {
+        draft.color_nodes = { ...draft.color_nodes, ...patch };
+      }, "Updated color pipeline nodes"),
 
     moveClip: (track, clipId, newStartSec) =>
       commit((draft) => {
