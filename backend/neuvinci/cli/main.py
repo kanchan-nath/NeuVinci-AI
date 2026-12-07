@@ -514,6 +514,87 @@ def cmd_bgm(
         _fail(exc, as_json)
 
 
+@color_app.command("analyze")
+def cmd_color_analyze(
+    project_dir: Path = typer.Argument(..., help="Project directory path"),
+    at: str = typer.Option("00:00.0", "--at", help="Timestamp (MM:SS.d or seconds)"),
+    media_id: Optional[str] = typer.Option(None, "--media-id", help="Optional media ID"),
+    as_json: bool = typer.Option(False, "--json", help="Emit compact single-line JSON"),
+) -> None:
+    try:
+        _emit(analyze_color(project_dir, at_sec=at, media_id=media_id), as_json)
+    except Exception as exc:
+        _fail(exc, as_json)
+
+
+@color_app.command("preset")
+def cmd_color_preset(
+    project_dir: Path = typer.Argument(..., help="Project directory path"),
+    preset: str = typer.Option("facecam_pro", "--preset", help="facecam_pro | cinematic_teal_orange | clean_studio | reset"),
+    as_json: bool = typer.Option(False, "--json", help="Emit compact single-line JSON"),
+) -> None:
+    try:
+        _emit(apply_color_preset(project_dir, preset), as_json)
+    except Exception as exc:
+        _fail(exc, as_json)
+
+
+@color_app.command("grade")
+def cmd_color_grade(
+    project_dir: Path = typer.Argument(..., help="Project directory path"),
+    contrast: Optional[float] = typer.Option(None, "--contrast", help="Contrast (0.2 - 2.5)"),
+    saturation: Optional[float] = typer.Option(None, "--saturation", help="Saturation (0.0 - 3.0)"),
+    temp: Optional[float] = typer.Option(None, "--temp", help="White balance temperature (-100..100)"),
+    cas: Optional[float] = typer.Option(None, "--cas", help="CAS sharpen strength (0.0 - 1.0)"),
+    vignette: Optional[float] = typer.Option(None, "--vignette", help="Vignette strength (0.0 - 1.0)"),
+    as_json: bool = typer.Option(False, "--json", help="Emit compact single-line JSON"),
+) -> None:
+    try:
+        patch: dict[str, Any] = {}
+        if contrast is not None or saturation is not None:
+            wheels: dict[str, Any] = {"enabled": True}
+            if contrast is not None:
+                wheels["contrast"] = contrast
+            if saturation is not None:
+                wheels["saturation"] = saturation
+            patch["wheels"] = wheels
+        if temp is not None:
+            patch["wb"] = {"enabled": True, "temperature": temp}
+        if cas is not None:
+            patch["cas"] = {"enabled": cas > 0, "strength": cas}
+        if vignette is not None:
+            patch["vignette"] = {"enabled": vignette > 0, "strength": vignette}
+        _emit(apply_color_grade(project_dir, patch), as_json)
+    except Exception as exc:
+        _fail(exc, as_json)
+
+
+@color_app.command("lut")
+def cmd_color_lut(
+    project_dir: Path = typer.Argument(..., help="Project directory path"),
+    lut_path: Path = typer.Argument(..., help="Path to local .cube LUT file (reference_only)"),
+    intensity: float = typer.Option(0.8, "--intensity", help="LUT intensity (0.0 - 1.0)"),
+    as_json: bool = typer.Option(False, "--json", help="Emit compact single-line JSON"),
+) -> None:
+    try:
+        _emit(apply_cube_lut(project_dir, lut_path, intensity=intensity), as_json)
+    except Exception as exc:
+        _fail(exc, as_json)
+
+
+@color_app.command("before-after")
+def cmd_color_before_after(
+    project_dir: Path = typer.Argument(..., help="Project directory path"),
+    at: str = typer.Option("00:00.0", "--at", help="Timestamp (MM:SS.d or seconds)"),
+    media_id: Optional[str] = typer.Option(None, "--media-id", help="Optional media ID"),
+    as_json: bool = typer.Option(False, "--json", help="Emit compact single-line JSON"),
+) -> None:
+    try:
+        _emit(render_before_after(project_dir, at_sec=at, media_id=media_id), as_json)
+    except Exception as exc:
+        _fail(exc, as_json)
+
+
 @app.command("serve")
 def cmd_serve(
     host: str = typer.Option(DEFAULT_HOST, "--host", help="Bind host"),
