@@ -1,0 +1,45 @@
+"""FastAPI local sidecar server for NeuVinci AI."""
+
+from __future__ import annotations
+
+from typing import Any
+
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+
+from neuvinci import __version__
+
+from .routes_audio import router as audio_router
+from .routes_media import router as media_router
+from .routes_pipeline import router as pipeline_router
+from .routes_project import router as project_router
+
+
+def create_app() -> FastAPI:
+    application = FastAPI(
+        title="NeuVinci AI Sidecar",
+        version=__version__,
+        description="Local offline-first video editing sidecar with 100% Human-AI Control Parity.",
+    )
+
+    application.add_middleware(
+        CORSMiddleware,
+        allow_origins=["http://localhost:1420", "http://localhost:5173"],
+        allow_credentials=False,
+        allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+        allow_headers=["Content-Type"],
+    )
+
+    application.include_router(project_router)
+    application.include_router(media_router)
+    application.include_router(pipeline_router)
+    application.include_router(audio_router)
+
+    @application.get("/health")
+    def health() -> dict[str, Any]:
+        return {"ok": True, "service": "neuvinci-sidecar", "version": __version__}
+
+    return application
+
+
+app = create_app()
