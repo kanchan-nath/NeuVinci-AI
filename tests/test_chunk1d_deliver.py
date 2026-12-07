@@ -73,6 +73,7 @@ def test_cache_janitor_cli_and_api_parity_and_sweep(tmp_path: Path) -> None:
     store.init_project(name="Parity Proj", aspect_ratio="16:9", fps=60)
 
     stale = store.cache_dir / "previews" / "stale_preview.mp4"
+    stale.parent.mkdir(parents=True, exist_ok=True)
     stale.write_bytes(b"stale-bytes")
     old_mtime = time.time() - (60 * 3600)
     os.utime(stale, (old_mtime, old_mtime))
