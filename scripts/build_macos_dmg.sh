@@ -16,16 +16,21 @@ if ! command -v cargo >/dev/null 2>&1; then
   exit 1
 fi
 
-echo "[1/3] Building Resolve 21 React frontend (apps/web-ui)..."
+echo "[1/4] Building Resolve 21 React frontend (apps/web-ui)..."
 (cd "$REPO_ROOT/apps/web-ui" && npm run build)
 
-echo "[2/3] Ensuring Tauri CLI is available..."
+echo "[2/4] Ensuring Tauri CLI is available..."
 if ! cargo tauri --version >/dev/null 2>&1; then
   echo "Installing tauri-cli v2..."
   cargo install tauri-cli --version "^2.0.0"
 fi
 
-echo "[3/3] Packaging NeuVinci AI.app and NeuVinci AI_0.1.0_aarch64.dmg..."
+echo "[3/4] Generating macOS .icns icon bundle..."
+if [ ! -f "$REPO_ROOT/apps/desktop-tauri/icons/icon.icns" ]; then
+  (cd "$REPO_ROOT/apps/desktop-tauri" && cargo tauri icon app-icon.png)
+fi
+
+echo "[4/4] Packaging NeuVinci AI.app and NeuVinci AI_0.1.0_aarch64.dmg..."
 (cd "$REPO_ROOT/apps/desktop-tauri" && cargo tauri build --bundles app,dmg)
 
 echo ""
