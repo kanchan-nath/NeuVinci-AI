@@ -1,0 +1,14 @@
+{
+  "schema_version": "1.0.0",
+  "description": "Editable default AI editing pipeline order for neuvinci-director. GUI features remain independent.",
+  "steps": [
+    { "order": 1, "id": "voice_cleanup", "agent": "neuvinci-audio-engineer", "enabled": true, "phase": "1C" },
+    { "order": 2, "id": "rough_cut", "agent": "neuvinci-roughcut-editor", "enabled": true, "phase": "1A" },
+    { "order": 3, "id": "transcribe_and_captions", "agent": "neuvinci-caption-editor", "enabled": true, "phase": "1A" },
+    { "order": 4, "id": "layout_and_vertical_framing", "agent": "neuvinci-roughcut-editor", "enabled": true, "phase": "1A" },
+    { "order": 5, "id": "broll_placement", "agent": "neuvinci-broll-editor", "enabled": true, "phase": "1A" },
+    { "order": 6, "id": "motion_graphics_and_transitions", "agent": "neuvinci-motion-designer", "enabled": true, "phase": "2B" },
+    { "order": 7, "id": "sfx_bgm_and_mastering", "agent": "neuvinci-sfx-designer", "enabled": true, "phase": "1C" },
+    { "order": 8, "id": "preview_cache_and_report", "agent": "neuvinci-delivery-engineer", "enabled": true, "phase": "1A" }
+  ]
+}
