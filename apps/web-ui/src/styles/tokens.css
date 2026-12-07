@@ -1,0 +1,219 @@
+/* ============================================================================
+ * NeuVinci AI — Authentic DaVinci Resolve 21 Dark NLE Design Tokens
+ * Matched directly against Kanchan's DaVinci Resolve 21 macOS screenshots.
+ * STRICT RULE: Zero AI-slop neon gradients, zero generic SaaS rounded cards.
+ * ============================================================================ */
+
+:root {
+  /* Core Neutral Charcoal/Slate Surfaces */
+  --rv-bg-app: #1b1c20;
+  --rv-bg-topbar: #1f2024;
+  --rv-bg-panel: #27282d;
+  --rv-bg-panel-deep: #212226;
+  --rv-bg-viewer: #121316;
+  --rv-bg-timeline: #1d1e22;
+  --rv-bg-timeline-alt: #212226;
+  --rv-bg-header: #25262b;
+  --rv-bg-input: #17181b;
+  --rv-bg-hover: #32343c;
+  --rv-bg-active: #3a3d46;
+
+  /* Crisp 1px Hairline Dividers */
+  --rv-border-outer: #111215;
+  --rv-border-hairline: #33353d;
+  --rv-border-control: #42454f;
+
+  /* Typography */
+  --rv-text-primary: #d6d8de;
+  --rv-text-secondary: #9296a1;
+  --rv-text-muted: #656975;
+  --rv-text-bright: #f0f2f6;
+  --rv-font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", system-ui, sans-serif;
+  --rv-font-mono: "SF Mono", ui-monospace, Menlo, Monaco, Consolas, monospace;
+
+  /* Authentic DaVinci Resolve 21 Accents & Clip Colors */
+  --rv-red: #e04138;
+  --rv-red-dim: #9e2d27;
+  --rv-clip-v1: #2a536e;
+  --rv-clip-v1-border: #4a84ab;
+  --rv-clip-v2: #2c5b78;
+  --rv-clip-v3: #254b7a;
+  --rv-clip-v4: #36507d;
+  --rv-clip-a1: #1f5947;
+  --rv-clip-a1-border: #32856b;
+  --rv-waveform: #4cb592;
+  --rv-clip-pause: #5e4422;
+  --rv-marker-purple: #9354d6;
+  --rv-marker-blue: #3f82d9;
+  --rv-cache-blue: #3478c6;
+  --rv-cache-red: #c93b34;
+  --rv-meter-green: #42b862;
+  --rv-meter-amber: #d4982a;
+
+  /* Compact NLE Dimensions */
+  --rv-topbar-h: 34px;
+  --rv-subbar-h: 28px;
+  --rv-toolbar-h: 32px;
+  --rv-bottombar-h: 34px;
+  --rv-track-h: 34px;
+  --rv-track-header-w: 168px;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body,
+#root {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--rv-bg-app);
+  color: var(--rv-text-primary);
+  font-family: var(--rv-font-ui);
+  font-size: 11.5px;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+}
+
+/* Shared Resolve-style flat controls */
+.rv-btn {
+  height: 22px;
+  padding: 0 8px;
+  background: var(--rv-bg-panel);
+  color: var(--rv-text-primary);
+  border: 1px solid var(--rv-border-control);
+  border-radius: 2px;
+  font-size: 11px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+}
+
+.rv-btn:hover {
+  background: var(--rv-bg-hover);
+}
+
+.rv-btn.active {
+  background: var(--rv-bg-active);
+  border-color: var(--rv-red);
+  color: var(--rv-text-bright);
+}
+
+.rv-btn-accent {
+  background: #2f4e6e;
+  border-color: #4676a6;
+  color: #e9f2fc;
+}
+
+.rv-btn-accent:hover {
+  background: #385e85;
+}
+
+.rv-icon-btn {
+  width: 24px;
+  height: 22px;
+  background: transparent;
+  color: var(--rv-text-secondary);
+  border: 1px solid transparent;
+  border-radius: 2px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.rv-icon-btn:hover {
+  background: var(--rv-bg-hover);
+  color: var(--rv-text-bright);
+}
+
+.rv-icon-btn.active {
+  color: var(--rv-red);
+  background: rgba(224, 65, 56, 0.12);
+  border-color: rgba(224, 65, 56, 0.35);
+}
+
+.rv-input {
+  height: 21px;
+  padding: 0 6px;
+  background: var(--rv-bg-input);
+  color: var(--rv-text-bright);
+  border: 1px solid var(--rv-border-hairline);
+  border-radius: 2px;
+  font-family: var(--rv-font-mono);
+  font-size: 11px;
+  outline: none;
+}
+
+.rv-input:focus {
+  border-color: var(--rv-red);
+}
+
+.rv-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 3px;
+  background: #40434e;
+  border-radius: 1px;
+  outline: none;
+}
+
+.rv-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #9ca2b0;
+  border: 1px solid #16171a;
+  cursor: pointer;
+}
+
+.rv-toggle {
+  width: 24px;
+  height: 12px;
+  border-radius: 6px;
+  background: #141518;
+  border: 1px solid #3c3f4a;
+  position: relative;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.rv-toggle::after {
+  content: "";
+  position: absolute;
+  top: 1px;
+  left: 1px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #6c707d;
+  transition: transform 0.12s, background 0.12s;
+}
+
+.rv-toggle.on::after {
+  transform: translateX(12px);
+  background: var(--rv-red);
+}
+
+/* Thin Resolve-style scrollbars */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: #18191d;
+}
+::-webkit-scrollbar-thumb {
+  background: #3a3d47;
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #4d515e;
+}
