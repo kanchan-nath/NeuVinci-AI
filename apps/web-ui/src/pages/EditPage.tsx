@@ -6,6 +6,7 @@ import { MagneticTimeline } from "../components/MagneticTimeline";
 import { MediaPoolToolbox } from "../components/MediaPoolToolbox";
 import { TopBar } from "../components/TopBar";
 import { ViewerCanvas } from "../components/ViewerCanvas";
+import { ColorPage } from "./ColorPage";
 import { DeliverPage } from "./DeliverPage";
 import { FairlightPage } from "./FairlightPage";
 import { useTimelineStore } from "../store/timelineStore";
@@ -80,6 +81,8 @@ export const EditPage: React.FC = () => {
           </div>
           <MagneticTimeline />
         </>
+      ) : activePage === "color" ? (
+        <ColorPage />
       ) : activePage === "fairlight" ? (
         <FairlightPage />
       ) : (
