@@ -58,18 +58,18 @@ const PRESETS: Record<
 };
 
 export const DeliverPage: React.FC = () => {
-  const { project, projectDir, sidecarConnected, updateProject } = useTimelineStore();
+  const { project, projectDir, sidecarConnected, setCachePinned } = useTimelineStore();
 
   const [selectedPreset, setSelectedPreset] = useState<ExportPresetId>("yt_shorts_9x16");
   const [filename, setFilename] = useState(PRESETS.yt_shorts_9x16.defaultFilename);
   const [codec, setCodec] = useState<string>(PRESETS.yt_shorts_9x16.codec);
-  const [profile, setProfile] = useState<"cool" | "max">(project.performance_profile);
+  const [profile, setProfile] = useState<"cool" | "max">(project.settings.performance_profile);
   const [renderQueue, setRenderQueue] = useState<RenderJob[]>([]);
   const [cacheNotice, setCacheNotice] = useState<string>("48h Auto-Cache Janitor active (raw media never touched)");
 
   const preset = PRESETS[selectedPreset];
-  const v1Clips = project.tracks.video.find((t) => t.id === "V1")?.clips.length ?? 0;
-  const loudnessLufs = project.audio_master_chain.loudness_target_lufs;
+  const v1Clips = project.tracks.V1.length;
+  const loudnessLufs = project.settings.loudness_target_lufs;
   const cachePinned = project.cache_meta.pinned;
   const cacheTtl = project.cache_meta.ttl_hours;
 
@@ -132,10 +132,7 @@ export const DeliverPage: React.FC = () => {
 
   const toggleCachePinned = async () => {
     const nextPinned = !cachePinned;
-    updateProject((p) => ({
-      ...p,
-      cache_meta: { ...p.cache_meta, pinned: nextPinned },
-    }));
+    setCachePinned(nextPinned);
     if (sidecarConnected && projectDir) {
       try {
         await sidecarClient.setCachePinned(projectDir, nextPinned);
@@ -363,7 +360,7 @@ export const DeliverPage: React.FC = () => {
               {project.name} — {preset.label}
             </div>
             <div style={{ fontSize: 11, color: "var(--rv-text-secondary)", marginTop: 4 }}>
-              Output: {preset.dimensions} ({preset.aspectRatio}) • {project.fps} fps • {codec} •{" "}
+              Output: {preset.dimensions} ({preset.aspectRatio}) • {project.settings.fps} fps • {codec} •{" "}
               {profile === "cool" ? "Cool Mode" : "Max Speed"}
             </div>
           </div>
