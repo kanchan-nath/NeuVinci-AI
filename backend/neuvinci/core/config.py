@@ -10,6 +10,7 @@ DEFAULT_HOST = "127.0.0.1"
 DEFAULT_PORT = 8430
 DEFAULT_PROJECTS_ROOT = Path.home() / "Movies" / "NeuVinci-Projects"
 DEFAULT_CACHE_TTL_HOURS = 48
+CACHE_TTL_HOURS = DEFAULT_CACHE_TTL_HOURS
 
 ASPECT_PRESETS: dict[str, tuple[int, int]] = {
     "9:16": (1080, 1920),
