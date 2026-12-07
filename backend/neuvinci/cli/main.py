@@ -21,6 +21,13 @@ from neuvinci.core.config import CACHE_TTL_HOURS, DEFAULT_HOST, DEFAULT_PORT
 from neuvinci.core.project_store import ProjectStore
 from neuvinci.engines.audio_dsp import analyze_audio, clean_voice, master_audio
 from neuvinci.engines.broll_director import place_broll
+from neuvinci.engines.color_pipeline import (
+    analyze_color,
+    apply_color_grade,
+    apply_color_preset,
+    apply_cube_lut,
+    render_before_after,
+)
 from neuvinci.engines.layout_transitions import add_transition, apply_layout
 from neuvinci.engines.pipeline_runner import run_pipeline
 from neuvinci.engines.sfx_bgm import add_sfx, auto_sfx, configure_bgm
@@ -42,6 +49,8 @@ app = typer.Typer(
 )
 audio_app = typer.Typer(help="Fairlight + Audacity audio analysis, cleanup, and -14 LUFS mastering.")
 app.add_typer(audio_app, name="audio")
+color_app = typer.Typer(help="Phase 2A Resolve-style 7-node JSON color pipeline & AI Colorist.")
+app.add_typer(color_app, name="color")
 
 
 def _emit(payload: dict[str, Any], as_json: bool) -> None:
@@ -320,14 +329,52 @@ def cmd_export(
         _fail(exc, as_json)
 
 
-@app.command("clean-cache")
-def cmd_clean_cache(
+@app.command("cache-status")
+def cmd_cache_status(
     project_dir: Path = typer.Argument(..., help="Project directory path"),
     as_json: bool = typer.Option(False, "--json", help="Emit compact single-line JSON"),
 ) -> None:
     try:
-        store = ProjectStore(project_dir)
-        _emit({"ok": True, **store.clean_cache()}, as_json)
+        _emit(inspect_cache(project_dir), as_json)
+    except Exception as exc:
+        _fail(exc, as_json)
+
+
+@app.command("cache-pin")
+def cmd_cache_pin(
+    project_dir: Path = typer.Argument(..., help="Project directory path"),
+    pin: bool = typer.Option(True, "--pin/--unpin", help="Pin or unpin cache from 48h auto-cleanup"),
+    as_json: bool = typer.Option(False, "--json", help="Emit compact single-line JSON"),
+) -> None:
+    try:
+        _emit(set_cache_pinned(project_dir, pinned=pin), as_json)
+    except Exception as exc:
+        _fail(exc, as_json)
+
+
+@app.command("clean-cache")
+def cmd_clean_cache(
+    project_dir: Path = typer.Argument(..., help="Project directory path"),
+    expired_only: bool = typer.Option(False, "--expired-only", help="Delete only files older than TTL (48h)"),
+    force: bool = typer.Option(False, "--force", help="Delete cache even if pinned"),
+    ttl_hours: Optional[int] = typer.Option(None, "--ttl-hours", help="Override cache TTL hours"),
+    as_json: bool = typer.Option(False, "--json", help="Emit compact single-line JSON"),
+) -> None:
+    try:
+        effective_force = force or (not expired_only and ttl_hours is None)
+        _emit(clean_project_cache(project_dir, force=effective_force, ttl_hours=ttl_hours), as_json)
+    except Exception as exc:
+        _fail(exc, as_json)
+
+
+@app.command("sweep-cache")
+def cmd_sweep_cache(
+    projects_root: Path = typer.Argument(..., help="Root directory containing NeuVinci projects"),
+    ttl_hours: int = typer.Option(CACHE_TTL_HOURS, "--ttl-hours", help="TTL hours (default 48)"),
+    as_json: bool = typer.Option(False, "--json", help="Emit compact single-line JSON"),
+) -> None:
+    try:
+        _emit(sweep_projects_root(projects_root, ttl_hours=ttl_hours), as_json)
     except Exception as exc:
         _fail(exc, as_json)
 
