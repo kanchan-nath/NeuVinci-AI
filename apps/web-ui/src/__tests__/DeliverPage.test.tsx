@@ -18,9 +18,9 @@ describe("DeliverPage (Chunk 1D Resolve 21 Export & 48h Cache Janitor)", () => {
     fireEvent.click(screen.getByTestId("preset-yt_2k_16x9"));
     expect(filenameInput.value).toBe("YouTube_2K_Master.mp4");
 
-    // Toggle thermal profile to Max Speed
+    // Toggle thermal profile to Max Speed (reflected in both button and live output summary)
     fireEvent.click(screen.getByTestId("thermal-max"));
-    expect(screen.getByText(/Max Speed/i)).toBeTruthy();
+    expect(screen.getAllByText(/Max Speed/i).length).toBeGreaterThanOrEqual(2);
   });
 
   it("queues a render job and toggles 48h cache pin protection", () => {
