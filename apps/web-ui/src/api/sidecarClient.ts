@@ -102,4 +102,16 @@ export const sidecarClient = {
   async cleanCache(projectDir: string, force = false): Promise<Record<string, unknown>> {
     return postJson("/api/media/clean-cache", { project_dir: projectDir, force });
   },
+
+  async applyColorPreset(projectDir: string, preset: string): Promise<Record<string, unknown>> {
+    return postJson("/api/color/preset", { project_dir: projectDir, preset });
+  },
+
+  async applyColorGrade(projectDir: string, patch: Record<string, unknown>): Promise<Record<string, unknown>> {
+    return postJson("/api/color/grade", { project_dir: projectDir, patch });
+  },
+
+  async renderColorBeforeAfter(projectDir: string, atSec = 0): Promise<Record<string, unknown>> {
+    return postJson("/api/color/before-after", { project_dir: projectDir, at_sec: atSec });
+  },
 };
