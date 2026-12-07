@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.neuvinci.cachejanitor</string>
+
+    <key>ProgramArguments</key>
+    <array>
+        <string>/Users/kanchannath/Coding/NeuVinci-AI/.venv/bin/neuvinci</string>
+        <string>sweep-cache</string>
+        <string>/Users/kanchannath/Movies/NeuVinci-Projects</string>
+        <string>--ttl-hours</string>
+        <string>48</string>
+        <string>--json</string>
+    </array>
+
+    <!-- Run once daily at 03:30 local time -->
+    <key>StartCalendarInterval</key>
+    <dict>
+        <key>Hour</key>
+        <integer>3</integer>
+        <key>Minute</key>
+        <integer>30</integer>
+    </dict>
+
+    <key>RunAtLoad</key>
+    <false/>
+
+    <key>StandardOutPath</key>
+    <string>/tmp/neuvinci-cachejanitor.log</string>
+    <key>StandardErrorPath</key>
+    <string>/tmp/neuvinci-cachejanitor.err</string>
+</dict>
+</plist>
