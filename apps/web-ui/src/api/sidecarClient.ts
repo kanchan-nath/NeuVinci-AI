@@ -33,9 +33,28 @@ export const sidecarClient = {
     const res = await fetch(
       `${SIDECAR_BASE_URL}/api/projects/load?project_dir=${encodeURIComponent(projectDir)}`
     );
-    if (!res.ok) throw new Error(`Failed to load project: ${res.status}`);
+    if (!res.ok) {
+      let detail = `HTTP ${res.status}`;
+      try {
+        const body = (await res.json()) as { detail?: string };
+        if (body.detail) detail = body.detail;
+      } catch {
+        // ignore parse failure
+      }
+      throw new Error(detail);
+    }
     const data = (await res.json()) as { ok: boolean; project: NeuVinciProject };
     return data.project;
+  },
+
+  async discoverProjects(): Promise<Array<{ name: string; project_dir: string; media_count: number }>> {
+    const res = await fetch(`${SIDECAR_BASE_URL}/api/projects/discover`);
+    if (!res.ok) return [];
+    const data = (await res.json()) as {
+      ok: boolean;
+      projects: Array<{ name: string; project_dir: string; media_count: number }>;
+    };
+    return data.projects ?? [];
   },
 
   async saveProject(projectDir: string, project: NeuVinciProject): Promise<{ ok: boolean }> {
@@ -113,5 +132,57 @@ export const sidecarClient = {
 
   async renderColorBeforeAfter(projectDir: string, atSec = 0): Promise<Record<string, unknown>> {
     return postJson("/api/color/before-after", { project_dir: projectDir, at_sec: atSec });
+  },
+
+  async addFusionOverlay(
+    projectDir: string,
+    body: {
+      template_id: string;
+      at_sec: number;
+      duration_sec: number;
+      engine: string;
+      params: Record<string, unknown>;
+      render_clip?: boolean;
+    }
+  ): Promise<Record<string, unknown>> {
+    return postJson("/api/fusion/overlay", { project_dir: projectDir, ...body });
+  },
+
+  async getUpdateStatus(): Promise<{
+    ok: boolean;
+    update_available: boolean;
+    recommended_mode: "fast_ui" | "full_app";
+    current_fingerprint: string;
+    last_built_fingerprint: string | null;
+    last_updated_at: string | null;
+    changed_files_count: number;
+    changed_files: string[];
+    live_ui_url: string;
+  }> {
+    const res = await fetch(`${SIDECAR_BASE_URL}/api/system/update-status`);
+    if (!res.ok) throw new Error(`Failed to check update status: ${res.status}`);
+    return (await res.json()) as {
+      ok: boolean;
+      update_available: boolean;
+      recommended_mode: "fast_ui" | "full_app";
+      current_fingerprint: string;
+      last_built_fingerprint: string | null;
+      last_updated_at: string | null;
+      changed_files_count: number;
+      changed_files: string[];
+      live_ui_url: string;
+    };
+  },
+
+  async applyUpdate(
+    mode: "auto" | "fast_ui" | "full_app" = "auto"
+  ): Promise<{
+    ok: boolean;
+    mode: "fast_ui" | "full_app";
+    action: "reload_ui" | "relaunch_app" | "none";
+    live_ui_url?: string;
+    message?: string;
+  }> {
+    return postJson("/api/system/apply-update", { mode });
   },
 };
