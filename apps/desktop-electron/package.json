@@ -1,0 +1,12 @@
+{
+  "name": "neuvinci-desktop-electron",
+  "version": "0.1.0",
+  "description": "Optional drop-in Electron desktop adapter for NeuVinci AI (identical IPC contract as apps/desktop-tauri).",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron ."
+  },
+  "devDependencies": {
+    "electron": "^35.0.0"
+  }
+}
