@@ -29,6 +29,8 @@ from neuvinci.engines.color_pipeline import (
     render_before_after,
 )
 from neuvinci.engines.layout_transitions import add_transition, apply_layout
+from neuvinci.engines.motion_engine import add_fusion_overlay, list_motion_templates
+from neuvinci.engines.native_macos import native_helpers_status, validate_cursor_log
 from neuvinci.engines.pipeline_runner import run_pipeline
 from neuvinci.engines.sfx_bgm import add_sfx, auto_sfx, configure_bgm
 from neuvinci.engines.transcribe_captions import run_captions, run_transcribe
@@ -51,6 +53,10 @@ audio_app = typer.Typer(help="Fairlight + Audacity audio analysis, cleanup, and 
 app.add_typer(audio_app, name="audio")
 color_app = typer.Typer(help="Phase 2A Resolve-style 7-node JSON color pipeline & AI Colorist.")
 app.add_typer(color_app, name="color")
+fusion_app = typer.Typer(help="Phase 2B Fusion Page & Playwright/Remotion Motion Engine (V4).")
+app.add_typer(fusion_app, name="fusion")
+native_app = typer.Typer(help="Phase 2C Native macOS Swift Helpers (ScreenCaptureKit & Apple Vision).")
+app.add_typer(native_app, name="native")
 
 
 def _emit(payload: dict[str, Any], as_json: bool) -> None:
@@ -591,6 +597,71 @@ def cmd_color_before_after(
 ) -> None:
     try:
         _emit(render_before_after(project_dir, at_sec=at, media_id=media_id), as_json)
+    except Exception as exc:
+        _fail(exc, as_json)
+
+
+@fusion_app.command("templates")
+def cmd_fusion_templates(
+    as_json: bool = typer.Option(False, "--json", help="Emit compact single-line JSON"),
+) -> None:
+    try:
+        _emit(list_motion_templates(), as_json)
+    except Exception as exc:
+        _fail(exc, as_json)
+
+
+@fusion_app.command("add")
+def cmd_fusion_add(
+    project_dir: Path = typer.Argument(..., help="Project directory path"),
+    template: str = typer.Option("curved_arrow_callout", "--template", help="Motion template ID"),
+    at: str = typer.Option("00:00.0", "--at", help="Timeline timestamp (MM:SS.d or seconds)"),
+    duration: Optional[float] = typer.Option(None, "--duration", help="Duration in seconds"),
+    text: Optional[str] = typer.Option(None, "--text", help="Overlay text"),
+    color: Optional[str] = typer.Option(None, "--color", help="Accent hex color"),
+    engine: str = typer.Option("playwright", "--engine", help="playwright | remotion"),
+    render: bool = typer.Option(False, "--render", help="Render transparent alpha .mov into cache/fusion/"),
+    as_json: bool = typer.Option(False, "--json", help="Emit compact single-line JSON"),
+) -> None:
+    try:
+        params: dict[str, Any] = {}
+        if text is not None:
+            params["text"] = text
+        if color is not None:
+            params["color"] = color
+        _emit(
+            add_fusion_overlay(
+                project_dir,
+                template_id=template,
+                at_sec=at,
+                duration_sec=duration,
+                engine=engine,
+                params=params,
+                render_clip=render,
+            ),
+            as_json,
+        )
+    except Exception as exc:
+        _fail(exc, as_json)
+
+
+@native_app.command("status")
+def cmd_native_status(
+    as_json: bool = typer.Option(False, "--json", help="Emit compact single-line JSON"),
+) -> None:
+    try:
+        _emit(native_helpers_status(), as_json)
+    except Exception as exc:
+        _fail(exc, as_json)
+
+
+@native_app.command("validate-cursor")
+def cmd_native_validate_cursor(
+    cursor_path: Path = typer.Argument(..., help="Path to 60fps cursor.json"),
+    as_json: bool = typer.Option(False, "--json", help="Emit compact single-line JSON"),
+) -> None:
+    try:
+        _emit(validate_cursor_log(cursor_path), as_json)
     except Exception as exc:
         _fail(exc, as_json)
 
