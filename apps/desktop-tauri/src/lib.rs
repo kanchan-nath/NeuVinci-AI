@@ -1,3 +1,6 @@
+use std::net::TcpStream;
+use std::path::PathBuf;
+use std::process::{Command, Stdio};
 use tauri::menu::{Menu, MenuItem, PredefinedMenuItem, Submenu};
 use tauri::Emitter;
 
@@ -6,10 +9,48 @@ fn get_sidecar_url() -> String {
     "http://localhost:8430".to_string()
 }
 
+/// Automatically boot the local Python FastAPI sidecar if localhost:8430 is not already listening.
+fn ensure_sidecar_running() {
+    if TcpStream::connect("localhost:8430").is_ok() {
+        return;
+    }
+
+    // Resolve NeuVinci-AI repo root baked at build time so launching from /Applications always finds .venv
+    let manifest_dir = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
+    let repo_root = manifest_dir
+        .parent()
+        .and_then(|p| p.parent())
+        .map(PathBuf::from)
+        .unwrap_or(manifest_dir);
+
+    let venv_python = repo_root.join(".venv").join("bin").join("python");
+    let python_bin = if venv_python.exists() {
+        venv_python
+    } else {
+        PathBuf::from("python3")
+    };
+
+    let _ = Command::new(python_bin)
+        .args([
+            "-m",
+            "uvicorn",
+            "neuvinci.api.server:app",
+            "--host",
+            "localhost",
+            "--port",
+            "8430",
+        ])
+        .current_dir(&repo_root)
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .spawn();
+}
+
 pub fn run() {
     tauri::Builder::default()
         .invoke_handler(tauri::generate_handler![get_sidecar_url])
         .setup(|app| {
+            ensure_sidecar_running();
             let handle = app.handle();
 
             // Authentic DaVinci Resolve Native macOS Top Menu Bar
@@ -41,6 +82,11 @@ pub fn run() {
                 &[
                     &MenuItem::with_id(handle, "edit_undo", "Undo", true, Some("CmdOrCtrl+Z"))?,
                     &MenuItem::with_id(handle, "edit_redo", "Redo", true, Some("CmdOrCtrl+Shift+Z"))?,
+                    &PredefinedMenuItem::separator(handle)?,
+                    &PredefinedMenuItem::cut(handle, None)?,
+                    &PredefinedMenuItem::copy(handle, None)?,
+                    &PredefinedMenuItem::paste(handle, None)?,
+                    &PredefinedMenuItem::select_all(handle, None)?,
                     &PredefinedMenuItem::separator(handle)?,
                     &MenuItem::with_id(handle, "edit_blade", "Razor / Blade Split", true, Some("CmdOrCtrl+B"))?,
                 ],
