@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+from pathlib import Path
 from typing import Any, Optional
 
 from fastapi import APIRouter, HTTPException
+from fastapi.responses import FileResponse
 from pydantic import BaseModel
 
 from neuvinci.core.cache_janitor import (
@@ -160,3 +162,21 @@ def api_clean_cache(req: CleanCacheRequest) -> dict[str, Any]:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
     except Exception as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+ALLOWED_STREAM_EXTS = {
+    ".mp4", ".mov", ".m4v", ".mkv", ".webm",
+    ".wav", ".mp3", ".m4a", ".aac", ".flac",
+    ".png", ".jpg", ".jpeg", ".webp",
+}
+
+
+@router.get("/stream")
+def api_stream_media(path: str) -> FileResponse:
+    """Stream a local raw video/audio/image file with HTTP Range support for smooth NLE scrubbing."""
+    target = Path(path).expanduser().resolve()
+    if not target.exists() or not target.is_file():
+        raise HTTPException(status_code=404, detail=f"Media file not found: {path}")
+    if target.suffix.lower() not in ALLOWED_STREAM_EXTS:
+        raise HTTPException(status_code=400, detail=f"Unsupported media extension: {target.suffix}")
+    return FileResponse(path=str(target))
