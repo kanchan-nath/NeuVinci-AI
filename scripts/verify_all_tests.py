@@ -38,8 +38,8 @@ def _run_step(name: str, cmd: list[str], cwd: Path) -> dict[str, Any]:
 def main() -> int:
     pytest_bin = str(REPO_ROOT / ".venv" / "bin" / "pytest")
     checks: list[tuple[str, list[str], Path]] = [
-        ("Backend Pytest (Chunks 1A–1D Parity)", [pytest_bin, "-v"], REPO_ROOT),
-        ("Frontend Vitest (Store + Edit/Fairlight/Deliver UI)", ["npm", "run", "test"], WEB_UI_DIR),
+        ("Backend Pytest (Phase 1 + Phase 2 Full Parity)", [pytest_bin, "-v"], REPO_ROOT),
+        ("Frontend Vitest (Edit/Fusion/Color/Fairlight/Deliver)", ["npm", "run", "test"], WEB_UI_DIR),
         ("Frontend TypeScript Typecheck", ["npm", "run", "typecheck"], WEB_UI_DIR),
         ("Frontend Vite Production Build", ["npm", "run", "build"], WEB_UI_DIR),
         ("Codebase Knowledge Graph Sync", ["python3", "scripts/update_graph.py", "--json"], REPO_ROOT),
