@@ -1,26 +1,26 @@
 {
-  "timestamp": "2026-12-08T00:29:29+05:30",
+  "timestamp": "2026-12-08T02:14:07+05:30",
   "all_passed": true,
   "passed_count": 5,
   "total_checks": 5,
   "checks": [
     {
-      "name": "Backend Pytest (Chunks 1A\u20131D Parity)",
+      "name": "Backend Pytest (Phase 1 + Phase 2 Full Parity)",
       "command": "/Users/kanchannath/Coding/NeuVinci-AI/.venv/bin/pytest -v",
       "cwd": "/Users/kanchannath/Coding/NeuVinci-AI",
       "passed": true,
       "exit_code": 0,
-      "stdout_tail": "tests/test_chunk1b_parity.py::test_ai_reference_bridge_selection_file PASSED [ 50%]\ntests/test_chunk1b_parity.py::test_codebase_graph_and_tauri_shell_exist PASSED [ 58%]\ntests/test_chunk1c_fairlight.py::test_fairlight_audio_analyze_clean_master_cli_and_api PASSED [ 66%]\ntests/test_chunk1d_deliver.py::test_cache_janitor_48h_ttl_and_safety_boundaries PASSED [ 75%]\ntests/test_chunk1d_deliver.py::test_cache_janitor_cli_and_api_parity_and_sweep PASSED [ 83%]\ntests/test_chunk1d_deliver.py::test_chunk1d_packaging_and_skill_assets_exist PASSED [ 91%]\ntests/test_chunk2a_color.py::test_color_pipeline_cli_api_parity_and_before_after_png PASSED [100%]\n\n=============================== warnings summary ===============================\n.venv/lib/python3.14/site-packages/fastapi/testclient.py:1\n  /Users/kanchannath/Coding/NeuVinci-AI/.venv/lib/python3.14/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.\n    from starlette.testclient import TestClient as TestClient  # noqa\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n======================== 12 passed, 1 warning in 2.52s =========================",
+      "stdout_tail": "tests/test_chunk1d_deliver.py::test_cache_janitor_48h_ttl_and_safety_boundaries PASSED [ 64%]\ntests/test_chunk1d_deliver.py::test_cache_janitor_cli_and_api_parity_and_sweep PASSED [ 70%]\ntests/test_chunk1d_deliver.py::test_chunk1d_packaging_and_skill_assets_exist PASSED [ 76%]\ntests/test_chunk2a_color.py::test_color_pipeline_cli_api_parity_and_before_after_png PASSED [ 82%]\ntests/test_chunk2b_fusion.py::test_fusion_templates_and_transparent_clip_v4_parity PASSED [ 88%]\ntests/test_chunk2c_native.py::test_chunk2c_native_packages_and_status_parity PASSED [ 94%]\ntests/test_chunk2c_native.py::test_cursor_json_validation_and_vertical_follow_layout PASSED [100%]\n\n=============================== warnings summary ===============================\n.venv/lib/python3.14/site-packages/fastapi/testclient.py:1\n  /Users/kanchannath/Coding/NeuVinci-AI/.venv/lib/python3.14/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.\n    from starlette.testclient import TestClient as TestClient  # noqa\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n======================== 17 passed, 1 warning in 2.49s =========================",
       "stderr_tail": "/Users/kanchannath/Coding/NeuVinci-AI/.venv/lib/python3.14/site-packages/pytest_asyncio/plugin.py:306: PytestDeprecationWarning: The configuration option \"asyncio_default_fixture_loop_scope\" is unset.\nThe event loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to \"function\" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: \"function\", \"class\", \"module\", \"package\", \"session\". Set it to \"fixture-scope\" to keep the current behavior.\n\n  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))"
     },
     {
-      "name": "Frontend Vitest (Store + Edit/Fairlight/Deliver UI)",
+      "name": "Frontend Vitest (Edit/Fusion/Color/Fairlight/Deliver)",
       "command": "npm run test",
       "cwd": "/Users/kanchannath/Coding/NeuVinci-AI/apps/web-ui",
       "passed": true,
       "exit_code": 0,
-      "stdout_tail": "\n\n RUN  v2.1.9 /Users/kanchannath/Coding/NeuVinci-AI/apps/web-ui\n\n \u2713 src/__tests__/timelineStore.test.ts (5 tests) 3ms\n \u2713 src/__tests__/DeliverPage.test.tsx (2 tests) 89ms\n \u2713 src/__tests__/ColorPage.test.tsx (2 tests) 132ms\n \u2713 src/__tests__/FairlightPage.test.tsx (2 tests) 164ms\n \u2713 src/__tests__/EditPage.test.tsx (4 tests) 310ms\n\n Test Files  5 passed (5)\n      Tests  15 passed (15)\n   Start at  00:29:24\n   Duration  1.20s (transform 223ms, setup 345ms, collect 1.13s, tests 699ms, environment 1.92s, prepare 249ms)\n",
-      "stderr_tail": ""
+      "stdout_tail": " \u2713 src/__tests__/DeliverPage.test.tsx (2 tests) 122ms\n \u2713 src/__tests__/ColorPage.test.tsx (2 tests) 164ms\n \u2713 src/__tests__/FairlightPage.test.tsx (2 tests) 285ms\n \u2713 src/__tests__/TopBarUpdate.test.tsx (1 test) 76ms\n \u2713 src/__tests__/EditPage.test.tsx (4 tests) 559ms\n \u2713 src/__tests__/ResolveShortcuts.test.tsx (3 tests) 592ms\n \u2713 src/__tests__/FusionPage.test.tsx (1 test) 79ms\n \u2713 src/__tests__/DynamicMediaImport.test.tsx (1 test) 1363ms\n   \u2713 Dynamic Raw Footage Workflow (Zero Static Demo Files) > boots completely clean with zero static files and dynamically imports raw video onto V1 1363ms\n\n Test Files  9 passed (9)\n      Tests  21 passed (21)\n   Start at  02:14:01\n   Duration  2.35s (transform 338ms, setup 577ms, collect 2.13s, tests 3.24s, environment 3.42s, prepare 473ms)\n",
+      "stderr_tail": "\nWhen testing, code that causes React state updates should be wrapped into act(...):\n\nact(() => {\n  /* fire events that update state */\n});\n/* assert on the output */\n\nThis ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act\n"
     },
     {
       "name": "Frontend TypeScript Typecheck",
@@ -37,7 +37,7 @@
       "cwd": "/Users/kanchannath/Coding/NeuVinci-AI/apps/web-ui",
       "passed": true,
       "exit_code": 0,
-      "stdout_tail": "\n> neuvinci-web-ui@0.1.0 build\n> tsc --noEmit && vite build\n\nvite v6.4.6 building for production...\ntransforming...\n\u2713 1597 modules transformed.\nrendering chunks...\ncomputing gzip size...\ndist/index.html                   0.41 kB \u2502 gzip:  0.29 kB\ndist/assets/index-BB8wiina.css    3.48 kB \u2502 gzip:  1.27 kB\ndist/assets/index-CX0Ac7Nm.js   323.55 kB \u2502 gzip: 93.16 kB\n\u2713 built in 994ms",
+      "stdout_tail": "\n> neuvinci-web-ui@0.1.0 build\n> tsc --noEmit && vite build\n\nvite v6.4.6 building for production...\ntransforming...\n\u2713 1599 modules transformed.\nrendering chunks...\ncomputing gzip size...\ndist/index.html                   0.41 kB \u2502 gzip:   0.28 kB\ndist/assets/index-BB8wiina.css    3.48 kB \u2502 gzip:   1.27 kB\ndist/assets/index-CWrsctF2.js   358.87 kB \u2502 gzip: 103.03 kB\n\u2713 built in 1.01s",
       "stderr_tail": ""
     },
     {
@@ -46,7 +46,7 @@
       "cwd": "/Users/kanchannath/Coding/NeuVinci-AI",
       "passed": true,
       "exit_code": 0,
-      "stdout_tail": "{\"ok\": true, \"last_synced\": \"2026-12-08T00:29:29+05:30\", \"stats\": {\"total_nodes\": 22, \"done\": 18, \"in_progress\": 0, \"planned\": 4}}",
+      "stdout_tail": "{\"ok\": true, \"last_synced\": \"2026-12-08T02:14:07+05:30\", \"stats\": {\"total_nodes\": 22, \"done\": 22, \"in_progress\": 0, \"planned\": 0}}",
       "stderr_tail": ""
     }
   ]
