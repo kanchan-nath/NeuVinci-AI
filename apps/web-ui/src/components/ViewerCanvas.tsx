@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useRef } from "react";
 import {
   Crosshair,
   FastForward,
@@ -10,14 +10,17 @@ import {
   SkipBack,
   Square,
 } from "lucide-react";
+import { SIDECAR_BASE_URL } from "../api/sidecarClient";
 import { useTimelineStore } from "../store/timelineStore";
 import { formatTimecode, getTimelineDuration } from "../utils/timecode";
 
 export const ViewerCanvas: React.FC = () => {
   const {
     project,
+    localMediaUrls,
     playheadSec,
     isPlaying,
+    shuttleSpeed,
     loopPlayback,
     proxyMode,
     viewerZoomPct,
@@ -25,6 +28,9 @@ export const ViewerCanvas: React.FC = () => {
     selectedTrack,
     selectedClipId,
     setPlaying,
+    shuttleReverse,
+    shuttleStop,
+    shuttleForward,
     toggleLoop,
     toggleProxyMode,
     setPlayhead,
@@ -34,38 +40,58 @@ export const ViewerCanvas: React.FC = () => {
     setStatusMessage,
   } = useTimelineStore();
 
+  const videoRef = useRef<HTMLVideoElement | null>(null);
   const totalDur = getTimelineDuration(project.tracks);
 
-  // Smooth playback loop when playing
-  useEffect(() => {
-    if (!isPlaying) return;
-    const interval = window.setInterval(() => {
-      const curr = useTimelineStore.getState().playheadSec;
-      const next = curr + 0.05;
-      if (next >= totalDur) {
-        if (useTimelineStore.getState().loopPlayback) {
-          setPlayhead(0);
-        } else {
-          setPlaying(false);
-        }
-      } else {
-        setPlayhead(next);
-      }
-    }, 50);
-    return () => window.clearInterval(interval);
-  }, [isPlaying, totalDur, setPlayhead, setPlaying]);
-
   const activeCaption = project.tracks.V3.find(
-    (c) => c.kind === "caption" && playheadSec >= c.start_sec && playheadSec <= c.end_sec
+    (c) => c.kind === "caption" && !c.meta?.disabled && playheadSec >= c.start_sec && playheadSec <= c.end_sec
   );
   const activeV1 = project.tracks.V1.find(
-    (c) => playheadSec >= c.start_sec && playheadSec <= c.end_sec
+    (c) => !c.meta?.disabled && playheadSec >= c.start_sec && playheadSec <= c.end_sec
   );
   const activeV2 = project.tracks.V2.find(
-    (c) => playheadSec >= c.start_sec && playheadSec <= c.end_sec
+    (c) => !c.meta?.disabled && playheadSec >= c.start_sec && playheadSec <= c.end_sec
   );
 
+  const activeVisualClip = activeV2 ?? activeV1 ?? null;
+  const activeMediaAsset = activeVisualClip?.media_id
+    ? project.media_pool.find((m) => m.id === activeVisualClip.media_id) ?? null
+    : null;
+
+  const activeMediaUrl = activeVisualClip?.media_id
+    ? localMediaUrls[activeVisualClip.media_id] ??
+      (activeMediaAsset?.source_path?.startsWith("/")
+        ? `${SIDECAR_BASE_URL}/api/media/stream?path=${encodeURIComponent(activeMediaAsset.source_path)}`
+        : null)
+    : null;
+
+  // Keep real HTML5 <video> element synchronized with playhead & shuttle playback
+  useEffect(() => {
+    const vid = videoRef.current;
+    if (!vid || !activeVisualClip || !activeMediaUrl) return;
+    const clipTime = Math.max(0, playheadSec - activeVisualClip.start_sec + activeVisualClip.source_in_sec);
+    if (Math.abs(vid.currentTime - clipTime) > 0.18) {
+      try {
+        vid.currentTime = clipTime;
+      } catch {
+        // Ignore seek errors before metadata loads
+      }
+    }
+    if (isPlaying && shuttleSpeed > 0) {
+      vid.playbackRate = Math.min(4, Math.max(0.25, shuttleSpeed));
+      if (vid.paused) {
+        const playPromise = vid.play?.();
+        if (playPromise && typeof playPromise.catch === "function") {
+          playPromise.catch(() => undefined);
+        }
+      }
+    } else if (!vid.paused) {
+      vid.pause?.();
+    }
+  }, [playheadSec, isPlaying, shuttleSpeed, activeVisualClip, activeMediaUrl]);
+
   const isVertical = project.settings.aspect_ratio === "9:16";
+  const hasAnyClips = Object.values(project.tracks).some((arr) => arr.length > 0);
 
   const handleCanvasClick = (e: React.MouseEvent<HTMLDivElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -165,7 +191,7 @@ export const ViewerCanvas: React.FC = () => {
             height: "100%",
             aspectRatio: isVertical ? "9 / 16" : "16 / 9",
             maxWidth: "100%",
-            background: "#1c1f26",
+            background: "#12141a",
             border: "1px solid #353842",
             position: "relative",
             cursor: "crosshair",
@@ -176,30 +202,51 @@ export const ViewerCanvas: React.FC = () => {
             overflow: "hidden",
           }}
         >
-          {/* Active Clip Layer Indicator */}
-          <div
-            style={{
-              fontSize: 10.5,
-              color: "#9aa3b2",
-              fontFamily: "var(--rv-font-mono)",
-              textAlign: "center",
-              padding: "0 10px",
-            }}
-          >
-            {activeV2 ? (
-              <div style={{ color: "#79b9e3", fontWeight: 600 }}>V2 B-ROLL: {activeV2.label}</div>
-            ) : activeV1 ? (
-              <div>
-                <div style={{ color: "#d6d8de", fontWeight: 600 }}>{activeV1.label}</div>
-                <div style={{ fontSize: 9.5, color: "#788090", marginTop: 2 }}>
-                  Layout: {activeV1.transform.layout_mode ?? "facecam"} · Scale{" "}
-                  {activeV1.transform.scale.toFixed(2)}x
+          {/* Real Local Video Playback when media is loaded */}
+          {activeVisualClip && activeMediaUrl ? (
+            <video
+              ref={videoRef}
+              data-testid="viewer-live-video"
+              src={activeMediaUrl}
+              playsInline
+              style={{
+                width: "100%",
+                height: "100%",
+                objectFit: "contain",
+                opacity: activeVisualClip.transform.opacity,
+                transform: `translate(${activeVisualClip.transform.x}px, ${activeVisualClip.transform.y}px) scale(${activeVisualClip.transform.scale})`,
+              }}
+            />
+          ) : (
+            <div
+              style={{
+                fontSize: 10.5,
+                color: "#9aa3b2",
+                fontFamily: "var(--rv-font-mono)",
+                textAlign: "center",
+                padding: "0 12px",
+              }}
+            >
+              {!hasAnyClips ? (
+                <div>
+                  <div style={{ color: "#cfd4de", fontWeight: 600 }}>No Media on Timeline</div>
+                  <div style={{ fontSize: 9.5, color: "#788090", marginTop: 4 }}>
+                    Import raw footage in Media Pool or Open Project Folder
+                  </div>
                 </div>
-              </div>
-            ) : (
-              <div>Black Frame</div>
-            )}
-          </div>
+              ) : activeVisualClip ? (
+                <div>
+                  <div style={{ color: "#d6d8de", fontWeight: 600 }}>{activeVisualClip.label}</div>
+                  <div style={{ fontSize: 9.5, color: "#788090", marginTop: 2 }}>
+                    Layout: {activeVisualClip.transform.layout_mode ?? "facecam"} · Scale{" "}
+                    {activeVisualClip.transform.scale.toFixed(2)}x
+                  </div>
+                </div>
+              ) : (
+                <div>Black Frame</div>
+              )}
+            </div>
+          )}
 
           {/* Live V3 Pop-up Caption Overlay */}
           {activeCaption?.caption && (
@@ -269,39 +316,33 @@ export const ViewerCanvas: React.FC = () => {
           gap: 5,
         }}
       >
-        {/* Mini Scrubber with Markers */}
         <div style={{ position: "relative", height: 12, display: "flex", alignItems: "center" }}>
           <input
             aria-label="Viewer Scrubber"
             type="range"
             className="rv-slider"
             min={0}
-            max={totalDur}
+            max={Math.max(1, totalDur)}
             step={0.05}
-            value={Math.min(playheadSec, totalDur)}
+            value={Math.min(playheadSec, Math.max(1, totalDur))}
             onChange={(e) => setPlayhead(Number(e.target.value))}
             style={{ width: "100%" }}
           />
         </div>
 
-        {/* Transport Controls + Mode 1 'Reference for AI' Button */}
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
           <div style={{ fontSize: 10, color: "var(--rv-text-muted)", fontFamily: "var(--rv-font-mono)" }}>
             {selectedTrack && selectedClipId ? `${selectedTrack} · ${selectedClipId}` : "No clip selected"}
           </div>
 
           <div style={{ display: "flex", alignItems: "center", gap: 4 }}>
-            <button className="rv-icon-btn" onClick={() => setPlayhead(0)} title="Jump to Start">
+            <button className="rv-icon-btn" onClick={() => setPlayhead(0)} title="Jump to Start (Home)">
               <SkipBack size={13} />
             </button>
-            <button
-              className="rv-icon-btn"
-              onClick={() => setPlayhead(Math.max(0, playheadSec - 1))}
-              title="Step Back (J)"
-            >
+            <button className="rv-icon-btn" onClick={shuttleReverse} title="Shuttle Reverse (J)">
               <Rewind size={13} />
             </button>
-            <button className="rv-icon-btn" onClick={() => setPlaying(false)} title="Stop (K)">
+            <button className="rv-icon-btn" onClick={shuttleStop} title="Stop (K)">
               <Square size={11} />
             </button>
             <button
@@ -312,17 +353,13 @@ export const ViewerCanvas: React.FC = () => {
             >
               {isPlaying ? <Pause size={13} /> : <Play size={13} />}
             </button>
-            <button
-              className="rv-icon-btn"
-              onClick={() => setPlayhead(Math.min(totalDur, playheadSec + 1))}
-              title="Step Forward (L)"
-            >
+            <button className="rv-icon-btn" onClick={shuttleForward} title="Shuttle Forward (L)">
               <FastForward size={13} />
             </button>
             <button
               className={`rv-icon-btn ${loopPlayback ? "active" : ""}`}
               onClick={toggleLoop}
-              title="Loop Playback"
+              title="Loop Playback (Cmd+/)"
             >
               <Repeat size={12} />
             </button>
