@@ -116,3 +116,26 @@ def api_set_selection(req: SelectionRequest) -> dict[str, Any]:
     store = ProjectStore(req.project_dir)
     out = store.write_active_selection(req.selection)
     return {"ok": True, "selection_file": str(out), "selection": req.selection.model_dump(mode="json")}
+
+
+@router.get("/discover")
+def api_discover_projects() -> dict[str, Any]:
+    """Discover NeuVinci AI project.json folders under ~/Movies for 1-click Open Project."""
+    import json
+
+    movies_dir = Path.home() / "Movies"
+    found: list[dict[str, Any]] = []
+    if movies_dir.exists():
+        for candidate in sorted(movies_dir.glob("*/project.json"), key=lambda p: p.stat().st_mtime, reverse=True):
+            try:
+                raw = json.loads(candidate.read_text(encoding="utf-8"))
+                found.append(
+                    {
+                        "name": raw.get("name") or candidate.parent.name,
+                        "project_dir": str(candidate.parent),
+                        "media_count": len(raw.get("media_pool", [])),
+                    }
+                )
+            except Exception:
+                continue
+    return {"ok": True, "projects": found[:12]}
