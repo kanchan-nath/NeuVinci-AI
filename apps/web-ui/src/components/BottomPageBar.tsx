@@ -1,9 +1,10 @@
 import React from "react";
-import { Clapperboard, Music4, Palette, Rocket, Video } from "lucide-react";
+import { Clapperboard, Music4, Palette, Rocket, Sparkles, Video } from "lucide-react";
 import { useTimelineStore, type WorkspacePage } from "../store/timelineStore";
 
 const WORKSPACE_PAGES: Array<{ id: WorkspacePage; label: string; icon: React.ReactNode }> = [
   { id: "edit", label: "Edit", icon: <Clapperboard size={15} /> },
+  { id: "fusion", label: "Fusion", icon: <Sparkles size={15} /> },
   { id: "color", label: "Color", icon: <Palette size={15} /> },
   { id: "fairlight", label: "Fairlight", icon: <Music4 size={15} /> },
   { id: "deliver", label: "Deliver", icon: <Rocket size={15} /> },
@@ -45,7 +46,7 @@ export const BottomPageBar: React.FC = () => {
         </span>
       </div>
 
-      {/* Center Resolve Page Switcher — Edit | Color | Fairlight | Deliver (Cut Page excluded) */}
+      {/* Center Resolve Page Switcher — Edit | Fusion | Color | Fairlight | Deliver (Cut Page excluded) */}
       <nav
         aria-label="Workspace Pages"
         style={{ display: "flex", alignItems: "stretch", height: "100%", gap: 4 }}
@@ -84,7 +85,9 @@ export const BottomPageBar: React.FC = () => {
       <div style={{ display: "flex", alignItems: "center", justifyContent: "flex-end", minWidth: 200 }}>
         <button
           className="rv-btn"
-          onClick={() => setStatusMessage("Screen + Cursor Recorder queued for Phase 2C Swift Helper")}
+          onClick={() =>
+            setStatusMessage("Swift ScreenCaptureKit Recorder ready (native/swift-recorder)")
+          }
           title="Record Retina/2K Screen + 60fps cursor.json"
         >
           <Video size={12} color="#e04138" />
