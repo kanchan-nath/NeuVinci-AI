@@ -1,0 +1,119 @@
+{
+  "schema_version": "1.0.0",
+  "engine_primary": "playwright",
+  "engine_swappable": "remotion",
+  "templates": [
+    {
+      "id": "curved_arrow_callout",
+      "name": "Curved Arrow Callout",
+      "category": "Callouts & Arrows",
+      "default_duration_sec": 2.5,
+      "default_params": { "text": "Look here!", "color": "#e04138", "x_pct": 55, "y_pct": 42, "scale": 1.0 }
+    },
+    {
+      "id": "spotlight_box",
+      "name": "UI Spotlight Box",
+      "category": "Callouts & Arrows",
+      "default_duration_sec": 3.0,
+      "default_params": { "text": "Key Button", "color": "#3f82d9", "x_pct": 50, "y_pct": 50, "scale": 1.0 }
+    },
+    {
+      "id": "circle_highlight",
+      "name": "Hand-Drawn Circle Highlight",
+      "category": "Callouts & Arrows",
+      "default_duration_sec": 2.2,
+      "default_params": { "text": "", "color": "#e5a93c", "x_pct": 48, "y_pct": 48, "scale": 1.0 }
+    },
+    {
+      "id": "pointer_zoom_ring",
+      "name": "Click Ripple Ring",
+      "category": "Callouts & Arrows",
+      "default_duration_sec": 1.2,
+      "default_params": { "text": "", "color": "#4cb592", "x_pct": 50, "y_pct": 50, "scale": 1.0 }
+    },
+    {
+      "id": "lower_third_resolve",
+      "name": "Resolve Minimal Lower Third",
+      "category": "Lower Thirds",
+      "default_duration_sec": 4.0,
+      "default_params": { "text": "Kanchan Nath · Full-Stack AI", "color": "#e04138", "x_pct": 18, "y_pct": 82, "scale": 1.0 }
+    },
+    {
+      "id": "chapter_pill",
+      "name": "Chapter Pill Banner",
+      "category": "Lower Thirds",
+      "default_duration_sec": 3.5,
+      "default_params": { "text": "01 · Architecture", "color": "#3f82d9", "x_pct": 50, "y_pct": 14, "scale": 1.0 }
+    },
+    {
+      "id": "subscribe_pill",
+      "name": "Clean Subscribe Pill",
+      "category": "Lower Thirds",
+      "default_duration_sec": 3.0,
+      "default_params": { "text": "The Rover Kanchan", "color": "#e04138", "x_pct": 50, "y_pct": 86, "scale": 1.0 }
+    },
+    {
+      "id": "source_citation_badge",
+      "name": "Source Citation Tag",
+      "category": "Lower Thirds",
+      "default_duration_sec": 3.5,
+      "default_params": { "text": "Source: Official Docs", "color": "#9354d6", "x_pct": 82, "y_pct": 90, "scale": 0.95 }
+    },
+    {
+      "id": "kpi_counter_card",
+      "name": "Animated KPI Counter",
+      "category": "KPI & Stats",
+      "default_duration_sec": 3.0,
+      "default_params": { "text": "6.34 GB → 1.5 GB", "color": "#4cb592", "x_pct": 50, "y_pct": 30, "scale": 1.0 }
+    },
+    {
+      "id": "comparison_split_bar",
+      "name": "Before / After Stat Bar",
+      "category": "KPI & Stats",
+      "default_duration_sec": 3.5,
+      "default_params": { "text": "Speedup: 4.2x", "color": "#3f82d9", "x_pct": 50, "y_pct": 50, "scale": 1.0 }
+    },
+    {
+      "id": "benchmark_sparkline",
+      "name": "Metric Sparkline Card",
+      "category": "KPI & Stats",
+      "default_duration_sec": 3.5,
+      "default_params": { "text": "M2 Cool Mode · 48°C", "color": "#4cb592", "x_pct": 72, "y_pct": 24, "scale": 1.0 }
+    },
+    {
+      "id": "timeline_progress_bar",
+      "name": "Shorts Progress Bar",
+      "category": "KPI & Stats",
+      "default_duration_sec": 5.0,
+      "default_params": { "text": "", "color": "#e04138", "x_pct": 50, "y_pct": 98, "scale": 1.0 }
+    },
+    {
+      "id": "floating_code_card",
+      "name": "3D Floating Code Snippet",
+      "category": "Code & UI Cards",
+      "default_duration_sec": 4.0,
+      "default_params": { "text": "neuvinci pipeline --cool", "color": "#4cb592", "x_pct": 50, "y_pct": 45, "scale": 1.0 }
+    },
+    {
+      "id": "terminal_command_toast",
+      "name": "macOS Terminal Toast",
+      "category": "Code & UI Cards",
+      "default_duration_sec": 3.2,
+      "default_params": { "text": "$ neuvinci export --res 2k", "color": "#3f82d9", "x_pct": 50, "y_pct": 76, "scale": 1.0 }
+    },
+    {
+      "id": "keycap_shortcut_badge",
+      "name": "Shortcut Keycap Badge",
+      "category": "Code & UI Cards",
+      "default_duration_sec": 2.0,
+      "default_params": { "text": "⌘ + B  Split Clip", "color": "#e5a93c", "x_pct": 50, "y_pct": 82, "scale": 1.0 }
+    },
+    {
+      "id": "glass_ui_callout_card",
+      "name": "3D Tilted Feature Card",
+      "category": "Code & UI Cards",
+      "default_duration_sec": 3.5,
+      "default_params": { "text": "100% Local Offline AI", "color": "#9354d6", "x_pct": 50, "y_pct": 40, "scale": 1.0 }
+    }
+  ]
+}
