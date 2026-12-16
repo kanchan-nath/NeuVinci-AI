@@ -1,0 +1,49 @@
+=== NeuVinci AI Self-Updater ===
+[1/4] Building React UI...
+
+> neuvinci-web-ui@0.1.0 build
+> tsc --noEmit && vite build
+
+vite v6.4.6 building for production...
+transforming...
+✓ 1599 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.41 kB │ gzip:   0.29 kB
+dist/assets/index-BB8wiina.css    3.48 kB │ gzip:   1.27 kB
+dist/assets/index-DqxXNI7D.js   357.68 kB │ gzip: 102.66 kB
+✓ built in 799ms
+[2/4] Building native macOS .app bundle (skipping .dmg)...
+        Info Looking up installed tauri packages to check mismatched versions...
+     Running beforeBuildCommand `npm --prefix ./web-ui run build`
+
+> neuvinci-web-ui@0.1.0 build
+> tsc --noEmit && vite build
+
+vite v6.4.6 building for production...
+transforming...
+✓ 1599 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.41 kB │ gzip:   0.29 kB
+dist/assets/index-BB8wiina.css    3.48 kB │ gzip:   1.27 kB
+dist/assets/index-DqxXNI7D.js   357.68 kB │ gzip: 102.66 kB
+✓ built in 796ms
+   Compiling neuvinci-ai v0.1.0 (/Users/kanchannath/Coding/NeuVinci-AI/apps/desktop-tauri)
+    Finished `release` profile [optimized] target(s) in 12.26s
+       Built application at: /Users/kanchannath/Coding/NeuVinci-AI/apps/desktop-tauri/target/release/neuvinci-ai
+    Bundling NeuVinci AI.app (/Users/kanchannath/Coding/NeuVinci-AI/apps/desktop-tauri/target/release/bundle/macos/NeuVinci AI.app)
+     Signing with identity "-"
+Signing with identity "-"
+Signing /Users/kanchannath/Coding/NeuVinci-AI/apps/desktop-tauri/target/release/bundle/macos/NeuVinci AI.app/Contents/MacOS/neuvinci-ai
+/Users/kanchannath/Coding/NeuVinci-AI/apps/desktop-tauri/target/release/bundle/macos/NeuVinci AI.app/Contents/MacOS/neuvinci-ai: replacing existing signature
+Signing with identity "-"
+Signing /Users/kanchannath/Coding/NeuVinci-AI/apps/desktop-tauri/target/release/bundle/macos/NeuVinci AI.app
+/Users/kanchannath/Coding/NeuVinci-AI/apps/desktop-tauri/target/release/bundle/macos/NeuVinci AI.app: replacing existing signature
+        Warn skipping app notarization, no APPLE_ID & APPLE_PASSWORD & APPLE_TEAM_ID or APPLE_API_KEY & APPLE_API_ISSUER & APPLE_API_KEY_PATH environment variables found
+    Finished 1 bundle at:
+        /Users/kanchannath/Coding/NeuVinci-AI/apps/desktop-tauri/target/release/bundle/macos/NeuVinci AI.app (10.03 MiB)
+
+[3/4] Updating /Applications/NeuVinci AI.app...
+[4/4] Recording build fingerprint & relaunching NeuVinci AI...
+=== NeuVinci AI Updated & Relaunched ===
